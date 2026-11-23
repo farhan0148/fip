@@ -36,6 +36,8 @@ def create_app(test_config=None):
         AI_GENERATE_ON_VIEW=os.environ.get("AI_GENERATE_ON_VIEW") == "1",
         AI_FAST_FAIL=os.environ.get("AI_FAST_FAIL") != "0",
         MAX_CONTENT_LENGTH=64 * 1024,
+        # New customers answer in a chat. DISCOVERY_CHAT=0 brings back the eight-question wizard.
+        DISCOVERY_CHAT=os.environ.get("DISCOVERY_CHAT") != "0",
         # Video meetings: JSON list of ICE servers, e.g. a TURN server (phones on mobile data usually need one).
         MEETING_ICE_SERVERS=os.environ.get("MEETING_ICE_SERVERS") or None,
     )
@@ -53,13 +55,14 @@ def create_app(test_config=None):
     db.init_app(app)
     migrate.init_app(app, db)
 
-    from . import ai, ask_routes, auth, buy_routes, citation_viewer, meeting_notes, meetings, roa, compare, dashboard, fc_demo, fc_portal, onboarding, plans, settings_routes, sharing_routes, simulator_routes
+    from . import ai, ask_routes, auth, buy_routes, citation_viewer, meeting_notes, meetings, roa, compare, dashboard, discovery_routes, fc_demo, fc_portal, onboarding, plans, settings_routes, sharing_routes, simulator_routes
     from .cli import register_commands
     from .security import add_security_headers, csrf_token, load_current_user
 
     app.register_blueprint(auth.bp)
     app.register_blueprint(onboarding.bp)
     app.register_blueprint(dashboard.bp)
+    app.register_blueprint(discovery_routes.bp)
     app.register_blueprint(compare.bp)
     app.register_blueprint(citation_viewer.bp)
     app.register_blueprint(plans.bp)

@@ -395,6 +395,20 @@ class UserSetting(db.Model):
     summary_language = db.Column(db.String(5), nullable=False, default="en", server_default="en")
 
 
+class DiscoveryChat(db.Model):
+    """The coverage conversation. Answers live in QuestionnaireAnswer; this keeps the transcript and where the chat is."""
+
+    __tablename__ = "discovery_chats"
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id", ondelete="CASCADE"), nullable=False, unique=True)
+    turns = db.Column(db.JSON, nullable=False, default=list)
+    current = db.Column(db.JSON, nullable=False, default=dict)
+    pending = db.Column(db.JSON)          # AI-understood answers waiting for the customer's Yes
+    finished = db.Column(db.Boolean, nullable=False, default=False, server_default=db.false())
+    updated_at = db.Column(db.DateTime(timezone=True), nullable=False, default=utcnow, onupdate=utcnow)
+
+
 class AskAnswer(db.Model):
     """Cached answer to one question about one demo plan. The same for every user (the model sees no client data)."""
 

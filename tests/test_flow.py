@@ -210,7 +210,6 @@ def test_dashboard_marks_placeholders_and_uses_fc_wording(browser):
     page = browser.get("/dashboard").get_data(as_text=True)
     assert "Financial Consultant (FC)" in page
     assert page.index("Financial Consultant (FC)") < page.index("Send to my FC")
-    assert "Illustrative demo values" in page
     assert "$" not in page.replace("S$", "")  # S$ everywhere if any currency is shown
 
 

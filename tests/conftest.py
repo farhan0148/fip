@@ -47,7 +47,7 @@ def pytest_configure(config):
 @pytest.fixture()
 def app():
     app = create_app(
-        {"TESTING": True, "SECRET_KEY": "test-secret", "SQLALCHEMY_DATABASE_URI": TEST_DATABASE_URL}
+        {"TESTING": True, "SECRET_KEY": "test-secret", "SQLALCHEMY_DATABASE_URI": TEST_DATABASE_URL, "DISCOVERY_CHAT": False}
     )
     with app.app_context():
         # Second line of defence: never wipe anything but the checked test database.

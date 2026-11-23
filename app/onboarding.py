@@ -1,9 +1,9 @@
 from datetime import datetime, timezone
 from math import ceil
 
-from flask import Blueprint, abort, g, redirect, render_template, request, url_for
+from flask import Blueprint, abort, current_app, g, redirect, render_template, request, url_for
 
-from . import services
+from . import discovery, services
 from .extensions import db
 from .questions import OTHER_KEY, OTHER_LABEL, OTHER_MAX_LENGTH, QUESTION_COUNT, get_question, validate_answer
 from .security import check_csrf, login_required
@@ -29,6 +29,8 @@ def resume():
     if g.user.review_confirmed_at is not None:
         return redirect(url_for("dashboard.index"))
     number = services.next_unrecorded_number(g.user)
+    if current_app.config.get("DISCOVERY_CHAT") and (discovery.started(g.user) or number == 1):
+        return redirect(url_for("discovery.index"))
     if number > QUESTION_COUNT:
         return redirect(url_for("onboarding.review"))
     return redirect(_step_url(number))

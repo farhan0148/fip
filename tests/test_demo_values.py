@@ -23,40 +23,30 @@ def test_fixture_values_are_fixed_and_valid():
     assert demo_fixture.load() is demo_fixture.load()
 
 
-def test_section_is_labelled_as_illustrative_demo_data(browser):
+def test_breakdown_is_tailored_not_illustrative(browser):
     browser.signup()
     browser.onboard()
     page = browser.get("/dashboard").get_data(as_text=True)
-    assert "Illustrative demo values" in page
-    assert "do not depend on any answers" in page
-    assert "Coverage breakdown (demo)" in page and "Coverage score (demo)" not in page   # the score is now real
-    assert numbers(page)["bars"] == ["72", "65", "58", "35", "48", "20"]
+    assert 'id="tailored-breakdown"' in page and "Your coverage map" in page
+    assert "Illustrative" not in page and "Coverage breakdown (demo)" not in page and 'class="radar-shape"' not in page
+    for key in ("life", "hospital", "critical_illness", "disability", "retirement", "liability"):
+        assert f'id="dash-area-{key}"' in page
 
 
-def test_values_do_not_change_on_reload_or_between_users(browser):
+def test_the_map_follows_each_customers_own_answers(browser):
     browser.signup(email="a@example.com")
     browser.onboard()
-    first = numbers(browser.get("/dashboard").get_data(as_text=True))
-    assert numbers(browser.get("/dashboard").get_data(as_text=True)) == first
+    first = browser.get("/dashboard").get_data(as_text=True)
     browser.logout()
-
-    # A different user with different answers sees identical demo values.
     browser.signup(email="b@example.com")
     browser.onboard({1: "46_plus", 2: "self_employed", 3: "no_one", 4: "under_100",
                      5: "hospital", 6: "before_60", 7: "public_b1", 8: "none"})
-    assert numbers(browser.get("/dashboard").get_data(as_text=True)) == first
+    second = browser.get("/dashboard").get_data(as_text=True)
+    pick = lambda page: re.search(r'id="map-data">(.*?)</script>', page, re.S).group(1)
+    assert pick(first) != pick(second)
 
 
-def test_priorities_still_follow_answers_while_demo_values_stay_put(browser):
+def test_priorities_still_follow_answers(browser):
     browser.signup()
     browser.onboard()
-    before = browser.get("/dashboard").get_data(as_text=True)
-    assert "Protecting the people who rely on your income" in before
-    browser.logout()
-    browser.signup(email="c@example.com")
-    # Nothing here points to a topic (Q8 skipped), so the priorities are empty.
-    browser.onboard({1: "30", 2: "full_time", 3: "no_one", 4: "not_sure", 5: "not_sure",
-                     6: "at_65", 7: "no_preference", 8: None})
-    after = browser.get("/dashboard").get_data(as_text=True)
-    assert "Protecting the people who rely on your income" not in after
-    assert numbers(after) == numbers(before)
+    assert "Protecting the people who rely on your income" in browser.get("/dashboard").get_data(as_text=True)

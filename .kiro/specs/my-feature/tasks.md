@@ -270,3 +270,6 @@ Demo plans and fictional accounts only. The real Prudential catalogue stays off 
 - "Ask AI" on the dashboard is not in the requirements and is disabled.
 - Simulator: should the plan list come from plans the client already holds (needs a My Plans feature) and should cover amounts for Critical Care and the other sample plans be confirmed? Sample values: PRUActive Term S$500,000 to age 65, PRUCritical Care S$100,000 to age 75, PRUShield Premier has no death benefit.
 - Whether sample plan names should stay as the Figma names (shown as demo data) or be renamed.
+
+- [x] 16. Coverage chat and coverage map
+  - New customers answer in one chat at /discover (DISCOVERY_CHAT=0 restores the wizard). Cards save locally; only a typed reply makes one Groq call (no retries, local fallback); understood answers wait for a Yes. The coverage map (app/coverage_map.py) shows six areas as Looks good / Partly covered / Gap to cover / Not sure yet, with a reason and a next step, drawn as a plain-JS spider chart on the chat page and the dashboard. Unknown stays unknown. Tests: tests/test_discovery_chat.py. Demo client: scripts/seed_demo_profile.py.

@@ -20,8 +20,8 @@
 
   <section class="demo-section" aria-labelledby="demo-title">
     <div class="demo-head">
-      <span class="chip chip-warning" id="demo-title">Breakdown: {{ demo.title }}</span>
-      <p class="small muted">The score is your death cover estimate. The six-area breakdown beside it is illustrative: {{ demo.note }}</p>
+      <span class="chip chip-muted" id="demo-title">Tailored to your answers</span>
+      <p class="small muted">The score is your death cover estimate. The map beside it covers all six areas and shows what looks good and where the gaps are.</p>
     </div>
     <div class="dash-grid">
       <section class="card score-card" aria-labelledby="score-title">
@@ -45,31 +45,17 @@
         {% endif %}
       </section>
 
-      <section class="card breakdown-card" aria-labelledby="breakdown-title">
-        <h2 class="card-title" id="breakdown-title">Coverage breakdown (demo)</h2>
-        <p class="muted small">Sample view of six protection areas.</p>
-        <div class="breakdown">
-          <figure class="radar">
-            <svg viewBox="0 0 360 250" role="img" aria-label="Demo coverage radar. {% for a in demo.axes %}{{ a.name }} {{ a.value }}{% if not loop.last %}, {% endif %}{% endfor %}.">
-              {% for ring in demo.rings %}<polygon points="{{ ring }}" class="radar-ring"/>{% endfor %}
-              {% for x, y in demo.spokes %}<line x1="{{ demo.centre[0] }}" y1="{{ demo.centre[1] }}" x2="{{ x }}" y2="{{ y }}" class="radar-spoke"/>{% endfor %}
-              <polygon points="{{ demo.shape }}" class="radar-shape"/>
-              {% for a in demo.axes %}<text x="{{ a.label_x }}" y="{{ a.label_y }}" text-anchor="{{ a.anchor }}" class="radar-label">{{ a.name }}</text>{% endfor %}
-            </svg>
-          </figure>
-          <ul class="bars">
-            {% for a in demo.axes %}
-            <li class="bar-row">
-              <span class="bar-label">{{ a.name }}</span>
-              <svg class="bar-svg" width="100%" height="6" aria-hidden="true">
-                <rect width="100%" height="6" rx="3" class="bar-bg"/>
-                <rect width="{{ a.value }}%" height="6" rx="3" class="bar-fill bar-{{ a.band }}"/>
-              </svg>
-              <span class="bar-value">{{ a.value }}%</span>
-            </li>
-            {% endfor %}
+      <section class="card breakdown-card" aria-labelledby="breakdown-title" id="tailored-breakdown">
+        <h2 class="card-title" id="breakdown-title">Your coverage map</h2>
+        <p class="muted small">Built from your own answers across six areas. It changes when your answers do.</p>
+        <script type="application/json" id="map-data">{{ cmap | tojson }}</script>
+        <div id="coverage-map-dashboard" class="coverage-map"></div>
+        <noscript>
+          <ul class="plain-list">
+            {% for a in cmap.areas %}<li id="dash-area-{{ a.key }}"><strong>{{ a.label }}</strong>: {{ a.tag }}. {{ a.headline }} {{ a.why }}</li>{% endfor %}
           </ul>
-        </div>
+        </noscript>
+        <a class="btn btn-secondary btn-small" id="update-answers" href="{{ url_for('discovery.index') }}">Update my answers</a>
       </section>
     </div>
   </section>
@@ -149,4 +135,7 @@
     {% endif %}
   </section>
 </div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/coverage-map.js') }}"></script>
 {% endblock %}

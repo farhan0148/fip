@@ -29,3 +29,13 @@ r = c.post("/simulator/save", json={"fields": SCENARIO, "plans": [], "events": [
 print("scenario", r.status_code)
 out = app.test_cli_runner().invoke(args=["seed-meetings"])
 print(out.output.strip()[:400])
+
+# coverage-chat facts, so the demo client's coverage map has covered, partial and gap areas
+with app.app_context():
+    from app import coverage_map as cm, services
+    from app.models import User
+
+    demo = User.query.filter_by(email="demo@example.com").one()
+    for f, k in {"c_life": "enough", "c_hosp": "ip_rider", "c_ci": "some", "c_dis": "employer", "c_ret": "some", "c_liab": "no"}.items():
+        services._upsert(demo, cm.get_field(f), "answered", [k], None)
+    print("coverage facts saved")

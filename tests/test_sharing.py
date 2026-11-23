@@ -742,9 +742,9 @@ def test_free_text_and_names_are_escaped_everywhere(world):
 
 def test_dashboard_demo_values_are_not_shared_or_changed(world):
     b = make_client(world)
-    before = re.findall(r'class="ring-number">(\d+)<|class="bar-value">(\d+)%<', b.get("/dashboard").get_data(as_text=True))
+    before = re.findall(r'id="map-data">(.*?)</script>', b.get("/dashboard").get_data(as_text=True), re.S)
     share(b, list(ALL))
-    after = re.findall(r'class="ring-number">(\d+)<|class="bar-value">(\d+)%<', b.get("/dashboard").get_data(as_text=True))
+    after = re.findall(r'id="map-data">(.*?)</script>', b.get("/dashboard").get_data(as_text=True), re.S)
     assert before == after and before
     page = make_fc_browser(world).get(f"/fc/clients/{uid('client@example.com')}").get_data(as_text=True)
     assert "Illustrative demo values" not in page and "Coverage score" not in page

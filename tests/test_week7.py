@@ -108,7 +108,6 @@ def test_dashboard_shows_setup_then_the_saved_baseline_and_updates_after_resave(
     page = user.get("/dashboard").get_data(as_text=True)
     assert re.search(r'id="cover-score">54<', page)                      # 150,000 / 280,000
     assert "Death cover only" in page and "Estimated gap S$130,000" in page
-    assert "Illustrative" in page                                         # the remaining radar stays labelled
     save_scenario(user, existing_cover="280,000")
     assert re.search(r'id="cover-score">100<', user.get("/dashboard").get_data(as_text=True))
 

@@ -36,7 +36,7 @@ def is_configured():
     return bool(_setting("GROQ_API_KEY") and _setting("GROQ_MODEL"))
 
 
-def complete_json(system_prompt, user_message):
+def complete_json(system_prompt, user_message, max_retries=MAX_RETRIES):
     """Ask the model for one JSON object and return its raw text.
 
     Raises AIUnavailable("not_configured" | "timeout" | "error" | "empty").
@@ -45,7 +45,7 @@ def complete_json(system_prompt, user_message):
     if not api_key or not model:
         raise AIUnavailable("not_configured")
     try:
-        client = Groq(api_key=api_key, timeout=TIMEOUT_SECONDS, max_retries=MAX_RETRIES)
+        client = Groq(api_key=api_key, timeout=TIMEOUT_SECONDS, max_retries=max_retries)
         completion = client.chat.completions.create(
             model=model,
             messages=[
@@ -55,6 +55,7 @@ def complete_json(system_prompt, user_message):
             temperature=0,
             max_tokens=MAX_OUTPUT_TOKENS,
             response_format={"type": "json_object"},
+            **({"reasoning_effort": "low"} if "gpt-oss" in model else {}),
         )
     except groq.APITimeoutError:
         log.warning("groq call failed: timeout")

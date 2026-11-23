@@ -184,7 +184,7 @@ def test_saving_does_not_touch_answers_or_the_dashboard_demo_values(user):
     save(user, worked_example())
     after = user.get("/dashboard").get_data(as_text=True)
     assert QuestionnaireAnswer.query.count() == answers and User.query.count() == users
-    pick = lambda html: re.findall(r'class="ring-number">(\d+)<|class="bar-value">(\d+)%<', html)
+    pick = lambda html: re.findall(r'id="map-data">(.*?)</script>', html, re.S)
     assert pick(before) == pick(after) and pick(after)
     assert "580,000" not in after  # simulator figures never appear on the dashboard
 
