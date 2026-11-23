@@ -36,7 +36,12 @@ def create_app(test_config=None):
         AI_GENERATE_ON_VIEW=os.environ.get("AI_GENERATE_ON_VIEW") == "1",
         AI_FAST_FAIL=os.environ.get("AI_FAST_FAIL") != "0",
         MAX_CONTENT_LENGTH=64 * 1024,
+        # Video meetings: JSON list of ICE servers, e.g. a TURN server (phones on mobile data usually need one).
+        MEETING_ICE_SERVERS=os.environ.get("MEETING_ICE_SERVERS") or None,
     )
+    if os.environ.get("TRUST_PROXY") == "1":  # behind ngrok, Cloudflare Tunnel, nginx: trust one proxy hop
+        from werkzeug.middleware.proxy_fix import ProxyFix
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
     if test_config:
         app.config.update(test_config)
 
