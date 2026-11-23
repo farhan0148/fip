@@ -100,30 +100,20 @@ def test_score_rule():
     assert death_score.score(100, 0) is None and death_score.score(100, -50) is None
 
 
-def test_dashboard_shows_setup_then_the_saved_baseline_and_updates_after_resave(user):
+def test_the_dashboard_no_longer_shows_a_death_cover_score(user):
     page = user.get("/dashboard").get_data(as_text=True)
-    assert 'id="cover-setup"' in page and "Set up your estimate" in page and 'id="cover-score"' not in page
-    assert "62" not in re.findall(r'class="ring-number"[^>]*>(\d+)<', page)
+    assert 'id="cover-score"' not in page and 'id="cover-setup"' not in page and "Death cover score" not in page
+    assert 'id="tailored-breakdown"' in page
     assert save_scenario(user).status_code == 200
     page = user.get("/dashboard").get_data(as_text=True)
-    assert re.search(r'id="cover-score">54<', page)                      # 150,000 / 280,000
-    assert "Death cover only" in page and "Estimated gap S$130,000" in page
-    save_scenario(user, existing_cover="280,000")
-    assert re.search(r'id="cover-score">100<', user.get("/dashboard").get_data(as_text=True))
-
-
-def test_zero_need_shows_no_percentage(user):
-    save_scenario(user, support_years="0", support_annual="0", housing_debt="0", other_debts="0", savings="0")
-    page = user.get("/dashboard").get_data(as_text=True)
-    assert 'id="cover-none"' in page and 'id="cover-score"' not in page and "no percentage" in page
+    assert 'id="cover-score"' not in page and "Estimated gap S$130,000" not in page
 
 
 def test_hypothetical_events_do_not_change_the_saved_baseline_score(user):
     payload = json.loads(json.dumps(WORKED))
     payload["events"] = [{"type": "buy_home", "age": "31", "amount": "300,000"}]
     user.client.post("/simulator/save", json=payload, headers={"X-CSRF-Token": user.token()})
-    # The dashboard baseline is the 'today' figure. Events only appear in the what-if result on the simulator page.
-    assert re.search(r'id="cover-score">54<', user.get("/dashboard").get_data(as_text=True))
+    # The score lives on the simulator page only. Events only appear in the what-if result there.
     sim = user.get("/simulator").get_data(as_text=True)
     assert 'id="score-live"' in sim and "score-live.js" in sim and "Death cover only" in sim
 

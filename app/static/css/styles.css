@@ -563,3 +563,5 @@ body.contrast-high a { text-decoration: underline; }
 .cmap-good { color: var(--success-text); margin: 0; }
 @media (max-width: 900px) { .discover-grid { grid-template-columns: 1fr; } }
 .cmap-svg .radar-label { font-size: 13px; }
+
+.dash-grid.dash-grid-single { grid-template-columns: 1fr; }
