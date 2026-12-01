@@ -22,7 +22,7 @@
   function radar(areas) {
     var W = 440, H = 300, cx = W / 2, cy = H / 2 + 4, radius = 100, levels = 4, n = areas.length;
     var root = svg("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "class": "cmap-svg",
-      "aria-label": "Coverage map. " + areas.map(function (a) { return a.label + ": " + a.tag; }).join(". ") + "." });
+      "aria-label": tr("Coverage map.") + " " + areas.map(function (a) { return a.label + ": " + a.tag; }).join(". ") + "." });
     function pt(r, i) {
       var a = (Math.PI * 2 * i) / n - Math.PI / 2;
       return { x: cx + r * Math.cos(a), y: cy + r * Math.sin(a) };
@@ -52,7 +52,7 @@
 
   function legend() {
     var wrap = el("ul", "cmap-legend plain-list");
-    [["covered", "Looks good"], ["partial", "Partly covered"], ["gap", "Gap to cover"], ["unknown", "Not sure yet"]].forEach(function (x) {
+    [["covered", tr("Looks good")], ["partial", tr("Partly covered")], ["gap", tr("Gap to cover")], ["unknown", tr("Not sure yet")]].forEach(function (x) {
       var li = el("li", "small");
       li.appendChild(el("span", "cmap-key cmap-" + x[0]));
       li.appendChild(document.createTextNode(" " + x[1]));
@@ -74,7 +74,7 @@
       li.appendChild(el("p", "small", a.headline + " " + a.why));
       if (a.status === "gap" || a.status === "partial") li.appendChild(el("p", "small cmap-next", a.next));
       if (onChange && a.status === "unknown") {
-        var b = el("button", "linklike", "Tell me about this"); b.type = "button";
+        var b = el("button", "linklike", tr("Tell me about this")); b.type = "button";
         b.addEventListener("click", function () { onChange(a.key); });
         li.appendChild(b);
       }
@@ -91,7 +91,7 @@
     wrap.appendChild(sum);
     var fig = el("figure", "cmap-figure"); fig.appendChild(radar(data.areas)); fig.appendChild(legend());
     wrap.appendChild(fig);
-    if (data.summary.good.length) wrap.appendChild(el("p", "small cmap-good", "Looks good: " + data.summary.good.join(", ") + "."));
+    if (data.summary.good.length) wrap.appendChild(el("p", "small cmap-good", tr("Looks good: {areas}.", {areas: data.summary.good.join(", ")})));
     wrap.appendChild(list(data.areas, options.onChange));
     root.appendChild(wrap);
   }

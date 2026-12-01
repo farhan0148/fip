@@ -16,6 +16,7 @@ import re
 from ..extensions import db
 from ..models import AskAnswer, PolicyClause
 from . import client
+from ..i18n import N_
 from .explain import InvalidOutput, debug_enabled
 from .plan_summary import (
     LANGUAGE_NAMES, _ADVICE, _allowed_to_call, _complete, _statement_problems, plan_hash, _premium_tokens,
@@ -27,7 +28,7 @@ MAX_CLAUSES = 6
 MAX_QUESTION_CHARS = 300
 MIN_QUESTION_CHARS = 5
 ASK_MAX_TOKENS = 900
-INSUFFICIENT = "The sample wording for this plan does not answer that question."
+INSUFFICIENT = N_("The sample wording for this plan does not answer that question.")
 
 SYSTEM = (
     "You answer ONE customer question about ONE insurance plan using only the sample policy clauses supplied. "

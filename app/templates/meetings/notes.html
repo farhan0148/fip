@@ -63,5 +63,7 @@
   {% endif %}
 </section>
 {% endif %}
+{% endblock %}
+{% block scripts %}
 {% if note.process_status == "processing" %}<script src="{{ url_for('static', filename='js/notes-progress.js') }}" defer></script>{% endif %}
 {% endblock %}

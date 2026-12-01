@@ -102,10 +102,10 @@
       text.appendChild(el("span", "muted small", "+" + short(plan.death_cover) + " cover \u00b7 S$" + plan.monthly_premium + "/mo \u00b7 " + ends));
       li.appendChild(text);
       var side = el("div", "plan-side");
-      side.appendChild(el("span", "tag tag-added", "Added"));
-      var remove = el("button", "btn btn-small btn-secondary", "Remove");
+      side.appendChild(el("span", "tag tag-added", tr("Added")));
+      var remove = el("button", "btn btn-small btn-secondary", tr("Remove"));
       remove.type = "button";
-      remove.setAttribute("aria-label", "Remove " + plan.name);
+      remove.setAttribute("aria-label", tr("Remove {plan}", {plan: plan.name}));
       remove.addEventListener("click", function () {
         state.plans = state.plans.filter(function (p) { return p !== id; });
         serverErrors = null;
@@ -119,7 +119,7 @@
 
     var select = $("plan-select");
     select.textContent = "";
-    var placeholder = el("option", null, "Choose a plan to add");
+    var placeholder = el("option", null, tr("Choose a plan to add"));
     placeholder.value = "";
     select.appendChild(placeholder);
     catalogue.forEach(function (plan) {
@@ -145,11 +145,11 @@
       var n = index + 1;
 
       var typeWrap = el("div", "ev-type");
-      var typeLabel = el("label", "sr-only", "Event " + n + " type");
+      var typeLabel = el("label", "sr-only", tr("Event {n} type", {n: n}));
       typeLabel.htmlFor = "ev-type-" + ev.id;
       var select = el("select");
       select.id = "ev-type-" + ev.id;
-      var blank = el("option", null, "Choose an event");
+      var blank = el("option", null, tr("Choose an event"));
       blank.value = "";
       select.appendChild(blank);
       data.event_types.forEach(function (t) {
@@ -164,7 +164,7 @@
       typeWrap.appendChild(select);
 
       var ageWrap = el("div", "ev-age");
-      var ageLabel = el("label", null, "Age");
+      var ageLabel = el("label", null, tr("Age"));
       ageLabel.htmlFor = "ev-age-" + ev.id;
       var age = el("input", "plain-input");
       age.id = "ev-age-" + ev.id; age.type = "text"; age.inputMode = "numeric"; age.autocomplete = "off"; age.value = ev.age;
@@ -174,7 +174,7 @@
       ageWrap.appendChild(age);
 
       var amtWrap = el("div", "ev-amount");
-      var amtLabel = el("label", null, "Amount");
+      var amtLabel = el("label", null, tr("Amount"));
       amtLabel.htmlFor = "ev-amount-" + ev.id;
       var box = el("div", "money-input");
       box.appendChild(el("span", null, "S$"));
@@ -186,9 +186,9 @@
       amtWrap.appendChild(amtLabel);
       amtWrap.appendChild(box);
 
-      var remove = el("button", "btn btn-small btn-secondary", "Remove");
+      var remove = el("button", "btn btn-small btn-secondary", tr("Remove"));
       remove.type = "button";
-      remove.setAttribute("aria-label", "Remove event " + n);
+      remove.setAttribute("aria-label", tr("Remove event {n}", {n: n}));
       remove.addEventListener("click", function () {
         state.events = state.events.filter(function (e) { return e.id !== ev.id; });
         serverErrors = null;
@@ -245,7 +245,7 @@
     $(id).dataset.tone = tone || "";
   }
   function gapText(n) { return money(n); }
-  function gapSub(n) { return n < 0 ? "Cover exceeds need" : ""; }
+  function gapSub(n) { return n < 0 ? tr("Cover exceeds need") : ""; }
 
   function renderResults(result, errors, clean) {
     var hasErrors = Object.keys(errors).length > 0;
@@ -256,7 +256,7 @@
     } else {
       status.hidden = false;
       status.textContent = hasErrors
-        ? "Fill in every field and fix any marked problems to see your estimate."
+        ? tr("Fill in every field and fix any marked problems to see your estimate.")
         : "";
     }
 
@@ -264,37 +264,36 @@
       setStat("stat-today", "\u2014", "");
       setStat("stat-after", "\u2014", "");
       setStat("stat-with", "\u2014", "");
-      $("stat-with-label").textContent = "With added plans";
+      $("stat-with-label").textContent = tr("With added plans");
       $("calc-line").textContent = "";
-      $("support-total").textContent = "Total support: enter both fields.";
-      $("held-cover").textContent = "Enter your existing death cover";
+      $("support-total").textContent = tr("Total support: enter both fields.");
+      $("held-cover").textContent = tr("Enter your existing death cover");
       renderChart(null);
       renderChanged(null);
       return;
     }
 
     var f = clean.fields;
-    setStat("stat-today", gapText(result.gap_today), gapSub(result.gap_today) || "Existing cover only");
+    setStat("stat-today", gapText(result.gap_today), gapSub(result.gap_today) || tr("Existing cover only"));
     var anyEvents = state.events.length > 0;
     setStat("stat-after", gapText(result.gap_after_events),
-      anyEvents ? "At age " + result.evaluation_age + (gapSub(result.gap_after_events) ? ". " + gapSub(result.gap_after_events) : "") : "No life events added");
+      anyEvents ? tr("At age {age}", {age: result.evaluation_age}) + (gapSub(result.gap_after_events) ? ". " + gapSub(result.gap_after_events) : "") : tr("No life events added"));
     if (result.gap_with_plans === null) {
-      setStat("stat-with", "\u2014", "No plan added");
-      $("stat-with-label").textContent = "With added plans";
+      setStat("stat-with", "\u2014", tr("No plan added"));
+      $("stat-with-label").textContent = tr("With added plans");
     } else {
       var names = state.plans.map(function (id) { return planById(id).name; }).join(" + ");
-      $("stat-with-label").textContent = "With " + names;
+      $("stat-with-label").textContent = tr("With {plans}", {plans: names});
       setStat("stat-with", gapText(result.gap_with_plans),
-        gapSub(result.gap_with_plans) || (result.plan_cover_at_evaluation === 0 ? "Plan cover has ended by age " + result.evaluation_age : "At age " + result.evaluation_age));
+        gapSub(result.gap_with_plans) || (result.plan_cover_at_evaluation === 0 ? tr("Plan cover has ended by age {age}", {age: result.evaluation_age}) : tr("At age {age}", {age: result.evaluation_age})));
     }
 
     $("calc-line").textContent =
-      "Need = " + money(result.support_today) + " support + " + money(result.debts_today) + " debts \u2212 " +
-      money(f.savings) + " savings = " + money(result.need_today) +
-      ". Gap = " + money(result.need_today) + " \u2212 " + money(f.existing_cover) +
-      " existing cover = " + money(result.gap_today) + ".";
-    $("support-total").textContent = "Total support: " + money(result.support_today);
-    $("held-cover").textContent = money(f.existing_cover) + " death cover";
+      tr("Need = {support} support + {debts} debts \u2212 {savings} savings = {need}. Gap = {need} \u2212 {cover} existing cover = {gap}.",
+        {support: money(result.support_today), debts: money(result.debts_today), savings: money(f.savings),
+         need: money(result.need_today), cover: money(f.existing_cover), gap: money(result.gap_today)});
+    $("support-total").textContent = tr("Total support: {amount}", {amount: money(result.support_today)});
+    $("held-cover").textContent = tr("{amount} death cover", {amount: money(f.existing_cover)});
     renderChart(result);
     renderChanged(result);
   }
@@ -336,12 +335,12 @@
       var needH = Math.max(0, p.need) / max * plotH;
       var coverH = Math.max(0, p.cover) / max * plotH;
       var need = svg("rect", { x: cx - barW - 1, y: top + plotH - needH, width: barW, height: needH, rx: 3, class: "bar-need" });
-      need.appendChild(svg("title", {}, "Age " + p.age + " need " + money(p.need)));
+      need.appendChild(svg("title", {}, tr("Age {age} need {amount}", {age: p.age, amount: money(p.need)})));
       var cover = svg("rect", { x: cx + 1, y: top + plotH - coverH, width: barW, height: coverH, rx: 3, class: "bar-cover" });
-      cover.appendChild(svg("title", {}, "Age " + p.age + " cover " + money(p.cover)));
+      cover.appendChild(svg("title", {}, tr("Age {age} cover {amount}", {age: p.age, amount: money(p.cover)})));
       chart.appendChild(need);
       chart.appendChild(cover);
-      chart.appendChild(svg("text", { x: cx, y: H - 12, "text-anchor": "middle", class: "axis-label" }, "Age " + p.age));
+      chart.appendChild(svg("text", { x: cx, y: H - 12, "text-anchor": "middle", class: "axis-label" }, tr("Age {age}", {age: p.age})));
 
       var row = tbody.insertRow();
       row.insertCell().textContent = String(p.age);
@@ -365,29 +364,29 @@
     if (!result) {
       chip.hidden = true;
       empty.hidden = false;
-      empty.textContent = "Complete the figures to see what moves your gap.";
+      empty.textContent = tr("Complete the figures to see what moves your gap.");
       return;
     }
     if (result.contributions.length === 0) {
       chip.hidden = true;
       empty.hidden = false;
-      empty.textContent = "Nothing has changed yet. Add a life event or a plan to see what moves your gap.";
+      empty.textContent = tr("Nothing has changed yet. Add a life event or a plan to see what moves your gap.");
       return;
     }
     empty.hidden = true;
     chip.hidden = false;
-    chip.textContent = "Gap " + money(result.gap_today) + " \u2192 " + money(result.final_gap) + " (" + delta(result.total_change) + ")";
+    chip.textContent = tr("Gap {before} \u2192 {after} ({change})", {before: money(result.gap_today), after: money(result.final_gap), change: delta(result.total_change)});
 
     result.contributions.forEach(function (c) {
       var li = el("li", "changed-row");
-      var name = c.kind === "event" ? c.label + " (age " + c.age + ")" : "Add " + c.label;
+      var name = c.kind === "event" ? tr("{event} (age {age})", {event: c.label, age: c.age}) : tr("Add {plan}", {plan: c.label});
       li.appendChild(el("span", "changed-name", name));
       var detail = c.kind === "plan" && !c.active
-        ? "Death cover " + delta(0) + " (covers up to age " + c.ends_at_age + ", before age " + result.evaluation_age + ")"
+        ? tr("Death cover {change} (covers up to age {end}, before age {age})", {change: delta(0), end: c.ends_at_age, age: result.evaluation_age})
         : c.input_label + " " + delta(c.input_effect);
       li.appendChild(el("span", "changed-detail", detail));
       var tone = c.gap_effect > 0 ? "up" : (c.gap_effect < 0 ? "down" : "flat");
-      li.appendChild(el("span", "changed-gap is-" + tone, "Gap " + delta(c.gap_effect)));
+      li.appendChild(el("span", "changed-gap is-" + tone, tr("Gap {change}", {change: delta(c.gap_effect)})));
       list.appendChild(li);
     });
   }
@@ -414,21 +413,21 @@
     renderEventEffects(evaluation.clean);
     document.dispatchEvent(new CustomEvent("simulator:updated"));
     if (savedSnapshot !== null) {
-      $("save-status").textContent = JSON.stringify(p) === savedSnapshot ? savedLabel : "Unsaved changes.";
+      $("save-status").textContent = JSON.stringify(p) === savedSnapshot ? savedLabel : tr("Unsaved changes.");
     }
   }
 
   // ---------- save ----------
   function formatTime(iso) {
     var d = new Date(iso);
-    return isNaN(d.getTime()) ? "" : d.toLocaleString();
+    return isNaN(d.getTime()) ? "" : d.toLocaleString(window.uiLang === "zh" ? "zh-CN" : window.uiLang);
   }
   function save() {
     forceErrors = true;
     var p = payload();
     var button = $("save-btn");
     button.disabled = true;
-    $("save-status").textContent = "Saving\u2026";
+    $("save-status").textContent = tr("Saving\u2026");
     fetch(root.dataset.saveUrl, {
       method: "POST",
       headers: { "Content-Type": "application/json", "X-CSRF-Token": root.dataset.csrf },
@@ -445,20 +444,20 @@
         var mismatch = lastResult && (lastResult.gap_today !== res.body.result.gap_today ||
           lastResult.gap_after_events !== res.body.result.gap_after_events ||
           lastResult.gap_with_plans !== res.body.result.gap_with_plans);
-        savedLabel = "Saved " + formatTime(res.body.saved_at) + ".";
-        showNotice(mismatch ? "The saved calculation differs from this screen. Reload to see the saved figures." : "");
+        savedLabel = tr("Saved {time}.", {time: formatTime(res.body.saved_at)});
+        showNotice(mismatch ? tr("The saved calculation differs from this screen. Reload to see the saved figures.") : "");
         update();
         $("save-status").textContent = savedLabel;
       } else if (res.body && res.body.errors) {
         serverErrors = res.body.errors;
         update();
-        $("save-status").textContent = "Not saved. Fix the marked fields and try again.";
+        $("save-status").textContent = tr("Not saved. Fix the marked fields and try again.");
       } else {
-        $("save-status").textContent = "Not saved. Reload the page and try again.";
+        $("save-status").textContent = tr("Not saved. Reload the page and try again.");
       }
     }).catch(function () {
       button.disabled = false;
-      $("save-status").textContent = "Not saved. Check your connection and try again.";
+      $("save-status").textContent = tr("Not saved. Check your connection and try again.");
     });
   }
   function showNotice(message) {
@@ -516,7 +515,7 @@
   renderEvents();
   if (data.saved) {
     savedSnapshot = JSON.stringify(payload());
-    savedLabel = "Saved " + formatTime(data.saved_at) + ".";
+    savedLabel = tr("Saved {time}.", {time: formatTime(data.saved_at)});
     $("save-status").textContent = savedLabel;
   }
   showNotice(data.notice);

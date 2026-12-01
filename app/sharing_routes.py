@@ -2,6 +2,7 @@ from flask import Blueprint, abort, current_app, g, redirect, render_template, r
 
 from . import sharing
 from .extensions import db
+from .i18n import _
 from .models import SHARE_CATEGORIES, User
 from .security import check_csrf, onboarding_complete_required
 
@@ -106,7 +107,7 @@ def choose_fc():
         if blocked:
             return render_template(
                 "sharing/step1.html", category=category, page_title="Choose your FC",
-                error=f"Too many tries. Wait about {retry_after} seconds and try again."), 429
+                error=_("Too many tries. Wait about {seconds} seconds and try again.", seconds=retry_after)), 429
         fc = sharing.fc_by_referral_code(request.form.get("code"))
         if fc is None:
             limiter.record_failure(key)

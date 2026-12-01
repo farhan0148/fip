@@ -24,9 +24,9 @@
       body: JSON.stringify(payload)
     }).then(function (r) { return r.json().then(function (b) { return { ok: r.ok, body: b }; }); }).then(function (res) {
       busy = false;
-      if (res.ok) { state = res.body; draft = ""; } else { state.error = res.body.error || "Something went wrong. Try again."; }
+      if (res.ok) { state = res.body; draft = ""; } else { state.error = res.body.error || tr("Something went wrong. Try again."); }
       render();
-    }).catch(function () { busy = false; state.error = "I could not reach the server. Try again."; render(); });
+    }).catch(function () { busy = false; state.error = tr("I could not reach the server. Try again."); render(); });
   }
 
   function chip(label, onClick, cls) {
@@ -38,7 +38,7 @@
     input.textContent = "";
     var cur = state.current || {};
     if (cur.kind === "done") {
-      input.appendChild(el("p", "small muted", "All done for now. Tap Change next to anything on the right to update it."));
+      input.appendChild(el("p", "small muted", tr("All done for now. Tap Change next to anything on the right to update it.")));
       return;
     }
     var chips = el("div", "chips");
@@ -48,17 +48,17 @@
       }));
     });
     if (cur.kind === "choice") {
-      chips.appendChild(chip("Not sure", function () { post({ kind: "choice", value: "__unsure__", bubble: "Not sure" }); }, "chip-unsure"));
-      chips.appendChild(chip("Finish with what we have", function () { post({ kind: "finish" }); }, "chip-finish"));
+      chips.appendChild(chip(tr("Not sure"), function () { post({ kind: "choice", value: "__unsure__", bubble: tr("Not sure") }); }, "chip-unsure"));
+      chips.appendChild(chip(tr("Finish with what we have"), function () { post({ kind: "finish" }); }, "chip-finish"));
     }
     input.appendChild(chips);
     var form = el("form", "chat-form");
     var field = el("input", "plain-input"); field.type = "text"; field.id = "chat-text"; field.maxLength = 300;
-    field.setAttribute("aria-label", "Type your answer"); field.autocomplete = "off";
-    field.placeholder = cur.kind === "confirm" ? "Or tell me what I got wrong" : "Or type it your own way";
+    field.setAttribute("aria-label", tr("Type your answer")); field.autocomplete = "off";
+    field.placeholder = cur.kind === "confirm" ? tr("Or tell me what I got wrong") : tr("Or type it your own way");
     field.value = draft;
     field.addEventListener("input", function () { draft = field.value; });
-    var send = el("button", "btn btn-primary", "Send"); send.type = "submit"; send.id = "chat-send";
+    var send = el("button", "btn btn-primary", tr("Send")); send.type = "submit"; send.id = "chat-send";
     form.appendChild(field); form.appendChild(send);
     form.addEventListener("submit", function (e) {
       e.preventDefault();
@@ -78,10 +78,10 @@
       items.forEach(function (it) {
         var li = el("li", "small");
         li.appendChild(el("strong", null, it.label + ": "));
-        li.appendChild(document.createTextNode(it.value || "Not answered"));
+        li.appendChild(document.createTextNode(it.value || tr("Not answered")));
         if (withChange && it.field) {
-          var edit = el("button", "linklike", "Change"); edit.type = "button";
-          edit.setAttribute("aria-label", "Change " + it.label);
+          var edit = el("button", "linklike", tr("Change")); edit.type = "button";
+          edit.setAttribute("aria-label", tr("Change {item}", {item: it.label}));
           edit.addEventListener("click", function () { post({ kind: "edit", field: it.field }); });
           li.appendChild(document.createTextNode(" ")); li.appendChild(edit);
         }
@@ -89,10 +89,10 @@
       });
       body.appendChild(ul);
     }
-    section("You told me", p.confirmed, "Nothing yet.", true);
-    if (p.estimates.length) section("Waiting for your OK", p.estimates, "", false);
-    if (p.unknown.length) section("Not answered yet", p.unknown, "", true);
-    if (p.left) body.appendChild(el("p", "small muted", p.left + " more question" + (p.left === 1 ? "" : "s") + " to go. You can finish any time."));
+    section(tr("You told me"), p.confirmed, tr("Nothing yet."), true);
+    if (p.estimates.length) section(tr("Waiting for your OK"), p.estimates, "", false);
+    if (p.unknown.length) section(tr("Not answered yet"), p.unknown, "", true);
+    if (p.left) body.appendChild(el("p", "small muted", p.left === 1 ? tr("1 more question to go. You can finish any time.") : tr("{n} more questions to go. You can finish any time.", {n: p.left})));
     confirmForm.hidden = !state.finished;
   }
 

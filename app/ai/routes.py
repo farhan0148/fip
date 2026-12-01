@@ -5,7 +5,7 @@ from functools import wraps
 from flask import Blueprint, current_app, g, jsonify, request
 from werkzeug.exceptions import BadRequest
 
-from .. import simulator
+from .. import i18n, simulator
 from ..models import Policy
 from ..security import check_csrf
 from . import explain as explain_service
@@ -50,23 +50,24 @@ def explain():
     try:
         check_csrf()
     except BadRequest:
-        return _json_error(400, "csrf", "Your session expired. Reload the page and try again.")
+        return _json_error(400, "csrf", i18n.gettext("Your session expired. Reload the page and try again."))
 
     limiter = current_app.extensions["ai_limiter"]
     allowed, retry_after = limiter.check(g.user.id)
     if not allowed:
-        response = _json_error(429, "rate_limited", "Too many explanation requests. Try again shortly.", retry_after=retry_after)
+        response = _json_error(429, "rate_limited", i18n.gettext("Too many explanation requests. Try again shortly."),
+                               retry_after=retry_after)
         response.headers["Retry-After"] = str(retry_after)
         return response
 
     catalogue = _catalogue()
     clean, errors = simulator.validate(request.get_json(silent=True), catalogue)
     if errors:
-        return _json_error(400, "invalid_input", "Fix the marked fields first.", errors=errors)
+        return _json_error(400, "invalid_input", i18n.gettext("Fix the marked fields first."), errors=errors)
 
     result = simulator.calculate(clean, catalogue)
     started = time.monotonic()
-    explanation = explain_service.explain(result)
+    explanation = explain_service.explain(result, language=i18n.current_language())
     # Log the outcome only: no figures, no prompt, no key, no user details.
     log.info("simulator explanation source=%s reason=%s ms=%d", explanation["source"], explanation["reason"],
              (time.monotonic() - started) * 1000)

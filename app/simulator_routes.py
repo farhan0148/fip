@@ -4,6 +4,7 @@ from flask import Blueprint, g, jsonify, render_template, request
 
 from . import simulator
 from .extensions import db
+from .i18n import _
 from .models import Policy, Scenario
 from .security import check_csrf, onboarding_complete_required
 
@@ -40,7 +41,7 @@ def index():
         state, dropped = _to_form_strings(saved.inputs, catalogue)
         saved_at = saved.updated_at.isoformat()
         if dropped:
-            notice = "A plan in your saved scenario is no longer available and was removed. Save again to keep this change."
+            notice = _("A plan in your saved scenario is no longer available and was removed. Save again to keep this change.")
     data = {
         "catalogue": list(catalogue.values()),
         "saved": state,

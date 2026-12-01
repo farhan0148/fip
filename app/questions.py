@@ -2,6 +2,8 @@
 
 from dataclasses import dataclass
 
+from .i18n import _
+
 OTHER_KEY = "other"
 OTHER_LABEL = "Other, let me type"
 OTHER_MAX_LENGTH = 200
@@ -111,7 +113,7 @@ def validate_answer(question, form):
         if not text:
             return None, None, "Type your answer, or choose another option."
         if len(text) > OTHER_MAX_LENGTH:
-            return None, None, f"Keep your answer under {OTHER_MAX_LENGTH + 1} characters."
+            return None, None, _("Keep your answer under {n} characters.", n=OTHER_MAX_LENGTH + 1)
         return OTHER_KEY, text, None
     if option_label(question, key) is None:
         return None, None, "Choose one of the listed answers."

@@ -18,6 +18,7 @@ Rules
 from dataclasses import dataclass
 
 from . import services
+from .i18n import _
 from .models import Scenario
 
 # Review-priority topic (app/priorities.py) each plan type speaks to.
@@ -94,7 +95,7 @@ def rank_plans(policies, priorities, budget):
 
     Each dict: policy, type_match (title or None), fits_budget, matched, reason.
     """
-    topics = [key for key, _ in priorities]
+    topics = [key for key, _title in priorities]
     titles = dict(priorities)
     ranked = []
     for order, policy in enumerate(policies):
@@ -107,9 +108,9 @@ def rank_plans(policies, priorities, budget):
         )
         reasons = []
         if position is not None:
-            reasons.append(f"Matches your priority: {titles[topic]}")
+            reasons.append(_("Matches your priority: {topic}", topic=_(titles[topic])))
         if fits:
-            reasons.append("Fits your stated budget")
+            reasons.append(_("Fits your stated budget"))
         ranked.append({
             "policy": policy,
             "position": position,
@@ -152,33 +153,36 @@ def budget_tradeoff(premium_cents, budget):
     if budget is None:
         return {
             "known": False,
-            "headline": "Your monthly budget is unknown.",
-            "note": "You skipped the budget question, chose Not sure, or typed your own answer, so we cannot compare "
-                    "this plan's premium with a budget.",
+            "headline": _("Your monthly budget is unknown."),
+            "note": _("You skipped the budget question, chose Not sure, or typed your own answer, so we cannot compare "
+                      "this plan's premium with a budget."),
         }
     if premium_cents is None:
         return {
             "known": False,
-            "headline": "This plan's premium varies.",
-            "note": "The catalogue has no premium for this plan, so it cannot be compared with your budget.",
+            "headline": _("This plan's premium varies."),
+            "note": _("The catalogue has no premium for this plan, so it cannot be compared with your budget."),
         }
     left = budget.left_cents(premium_cents)
     fits = budget.fits(premium_cents)
     if fits:
-        headline = f"Within your budget: {cents_text(premium_cents)} a month. Your band is {budget.label}."
-        detail = f"Up to {cents_text(left)} a month of your band is left." if left > 0 else "None of your band is left."
+        headline = _("Within your budget: {premium} a month. Your band is {band}.", premium=cents_text(premium_cents),
+                     band=_(budget.label))
+        detail = (_("Up to {amount} a month of your band is left.", amount=cents_text(left)) if left > 0
+                  else _("None of your band is left."))
     else:
-        headline = f"Above your budget: {cents_text(premium_cents)} a month. Your band is {budget.label}."
-        detail = f"It is {cents_text(-left)} a month over the top of your band."
+        headline = _("Above your budget: {premium} a month. Your band is {band}.", premium=cents_text(premium_cents),
+                     band=_(budget.label))
+        detail = _("It is {amount} a month over the top of your band.", amount=cents_text(-left))
     return {
         "known": True,
         "fits": fits,
         "headline": headline,
         "detail": detail,
-        "band": budget.label,
+        "band": _(budget.label),
         "premium": cents_text(premium_cents),
         "left": cents_text(max(left, 0)),
-        "note": "This is one plan on its own. Any other premiums you pay use up the same band.",
+        "note": _("This is one plan on its own. Any other premiums you pay use up the same band."),
         "premium_cents": premium_cents,
         "high_cents": budget.high_cents,
     }
@@ -190,68 +194,77 @@ DEPENDANT_ANSWERS = {"spouse_child", "parents_family", "partner_only"}
 
 
 def _row(title, status, driver, text):
-    return {"title": title, "status": status, "label": STATUS_LABELS[status], "chip": STATUS_CHIPS[status],
+    return {"title": _(title), "status": status, "label": _(STATUS_LABELS[status]), "chip": STATUS_CHIPS[status],
             "driver": driver, "text": text}
+
+
+def _said(label):
+    return _("You said: {answer}", answer=_(label))
+
+
+def _not_enough(why):
+    return _(NOT_ENOUGH) + ": " + why
 
 
 def family_row(dependants, death_cover_dollars):
     if dependants is None:
-        return _row("Family obligations", UNKNOWN, None, NOT_ENOUGH + ": you skipped or typed your own answer.")
+        return _row("Family obligations", UNKNOWN, None, _not_enough(_("you skipped or typed your own answer.")))
     key, label = dependants
-    driver = f"You said: {label}"
+    driver = _said(label)
     if key in DEPENDANT_ANSWERS:
         if death_cover_dollars > 0:
             return _row("Family obligations", GOOD, driver,
-                        f"This plan pays a death benefit of {money(death_cover_dollars)}, which speaks to people who rely on your income.")
-        return _row("Family obligations", WEAK, driver, "This plan has no death benefit, so it does not protect them if you die.")
-    return _row("Family obligations", PARTIAL, driver, "You said no one relies on your income today, so death cover matters less right now.")
+                        _("This plan pays a death benefit of {amount}, which speaks to people who rely on your income.",
+                          amount=money(death_cover_dollars)))
+        return _row("Family obligations", WEAK, driver, _("This plan has no death benefit, so it does not protect them if you die."))
+    return _row("Family obligations", PARTIAL, driver, _("You said no one relies on your income today, so death cover matters less right now."))
 
 
 def budget_row(budget, premium_cents, answered):
     if budget is None:
-        return _row("Budget fit", UNKNOWN, None, NOT_ENOUGH + ": your budget is skipped, Not sure or typed in.")
-    driver = f"Your budget: {budget.label}"
+        return _row("Budget fit", UNKNOWN, None, _not_enough(_("your budget is skipped, Not sure or typed in.")))
+    driver = _("Your budget: {band}", band=_(budget.label))
     if premium_cents is None:
-        return _row("Budget fit", UNKNOWN, driver, NOT_ENOUGH + ": this plan's premium varies.")
+        return _row("Budget fit", UNKNOWN, driver, _not_enough(_("this plan's premium varies.")))
     if budget.fits(premium_cents):
-        return _row("Budget fit", GOOD, driver, f"{cents_text(premium_cents)} a month is within your band.")
-    return _row("Budget fit", WEAK, driver, f"{cents_text(premium_cents)} a month is over the top of your band.")
+        return _row("Budget fit", GOOD, driver, _("{premium} a month is within your band.", premium=cents_text(premium_cents)))
+    return _row("Budget fit", WEAK, driver, _("{premium} a month is over the top of your band.", premium=cents_text(premium_cents)))
 
 
 def hospital_row(ward, hospital_state):
     """ward: (key, label) or None. hospital_state: the plan's comparison cell state for hospital bills, or None."""
     if ward is None:
-        return _row("Hospital preference", UNKNOWN, None, NOT_ENOUGH + ": your hospital preference is skipped or typed in.")
+        return _row("Hospital preference", UNKNOWN, None, _not_enough(_("your hospital preference is skipped or typed in.")))
     if hospital_state is None:
-        return _row("Hospital preference", UNKNOWN, f"You said: {ward[1]}", NOT_ENOUGH + ": this plan's wording does not say.")
+        return _row("Hospital preference", UNKNOWN, _said(ward[1]), _not_enough(_("this plan's wording does not say.")))
     key, label = ward
-    driver = f"You said: {label}"
+    driver = _said(label)
     pays = hospital_state in ("included", "optional_rider")
     if key == "no_preference":
-        return _row("Hospital preference", PARTIAL, driver, "You have no ward preference yet, so hospital cover is optional for now.")
+        return _row("Hospital preference", PARTIAL, driver, _("You have no ward preference yet, so hospital cover is optional for now."))
     if pays:
-        return _row("Hospital preference", GOOD, driver, "This plan pays hospital bills. Check its ward and limits against your preference.")
-    return _row("Hospital preference", WEAK, driver, "This plan does not pay hospital bills.")
+        return _row("Hospital preference", GOOD, driver, _("This plan pays hospital bills. Check its ward and limits against your preference."))
+    return _row("Hospital preference", WEAK, driver, _("This plan does not pay hospital bills."))
 
 
 def overlap_row(saved_existing_cover, existing_answer, death_cover_dollars):
     """saved_existing_cover: dollars typed into the saved simulator scenario, or None. existing_answer: Q8 (key, label) or None."""
     if saved_existing_cover is not None:
-        driver = f"In the simulator you typed existing death cover of {money(saved_existing_cover)}"
+        driver = _("In the simulator you typed existing death cover of {amount}", amount=money(saved_existing_cover))
         if death_cover_dollars == 0:
-            return _row("Overlap with cover you have", GOOD, driver, "This plan has no death benefit, so it does not overlap with that cover.")
+            return _row("Overlap with cover you have", GOOD, driver, _("This plan has no death benefit, so it does not overlap with that cover."))
         if saved_existing_cover == 0:
-            return _row("Overlap with cover you have", GOOD, driver, f"This adds new death cover of {money(death_cover_dollars)}.")
+            return _row("Overlap with cover you have", GOOD, driver, _("This adds new death cover of {amount}.", amount=money(death_cover_dollars)))
         return _row("Overlap with cover you have", PARTIAL, driver,
-                    f"This plan adds {money(death_cover_dollars)} on top of it. Check your gap in the simulator first.")
+                    _("This plan adds {amount} on top of it. Check your gap in the simulator first.", amount=money(death_cover_dollars)))
     if existing_answer is None:
         return _row("Overlap with cover you have", UNKNOWN, None,
-                    NOT_ENOUGH + ": you have not saved a simulator scenario and skipped or typed your own cover answer.")
+                    _not_enough(_("you have not saved a simulator scenario and skipped or typed your own cover answer.")))
     key, label = existing_answer
-    driver = f"You said: {label}"
+    driver = _said(label)
     if key == "none":
-        return _row("Overlap with cover you have", GOOD, driver, "You have no existing cover, so nothing overlaps.")
-    return _row("Overlap with cover you have", PARTIAL, driver, "You already have some cover. Check what it pays before adding more.")
+        return _row("Overlap with cover you have", GOOD, driver, _("You have no existing cover, so nothing overlaps."))
+    return _row("Overlap with cover you have", PARTIAL, driver, _("You already have some cover. Check what it pays before adding more."))
 
 
 def compatibility_rows(user, policy, hospital_state):

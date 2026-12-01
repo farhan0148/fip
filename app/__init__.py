@@ -99,11 +99,18 @@ def create_app(test_config=None):
         ("Settings", "settings.index"),
     )
 
+    from . import i18n
+    i18n.load()
+    app.jinja_env.globals.update(_=i18n.gettext, N_=i18n.N_, js_strings=i18n.js_strings)
+
     @app.context_processor
     def inject_globals():
         from .settings_routes import body_classes
+        ui_lang = i18n.current_language()
         return {"csrf_token": csrf_token, "current_user": g.get("user"), "nav_items": nav_items,
-                "pref_classes": body_classes(g.get("user"))}
+                "pref_classes": body_classes(g.get("user")), "ui_lang": ui_lang, "html_lang": i18n.HTML_LANG[ui_lang]}
+
+    app.add_template_filter(i18n.format_date, "ldate")
 
     @app.template_filter("money_whole")
     def money_whole(dollars):
@@ -117,11 +124,13 @@ def create_app(test_config=None):
 
     @app.errorhandler(400)
     def bad_request(error):
-        return render_template("error.html", title="Something went wrong", message=error.description), 400
+        return render_template("error.html", title=i18n.gettext("Something went wrong"),
+                               message=i18n.gettext(error.description)), 400
 
     @app.errorhandler(404)
     def not_found(error):
-        return render_template("error.html", title="Page not found", message="That page does not exist."), 404
+        return render_template("error.html", title=i18n.gettext("Page not found"),
+                               message=i18n.gettext("That page does not exist.")), 404
 
     return app
 

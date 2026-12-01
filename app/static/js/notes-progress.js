@@ -6,7 +6,7 @@
   var text = document.getElementById("progress-text");
   function tick() {
     fetch(box.dataset.statusUrl, { credentials: "same-origin" }).then(function (r) { return r.json(); }).then(function (s) {
-      if (s.status === "processing") { text.textContent = s.progress || "Working"; setTimeout(tick, 1500); }
+      if (s.status === "processing") { text.textContent = s.progress || tr("Working"); setTimeout(tick, 1500); }
       else { window.location.reload(); }
     }).catch(function () { setTimeout(tick, 3000); });
   }

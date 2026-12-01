@@ -1,7 +1,10 @@
 {% extends "base.html" %}
 {% block content %}
 <div class="container-wide">
-  <a class="back-link" href="{{ url_for('meetings.index') }}">&larr; Meetings</a>
+  <a class="back-link" href="{{ url_for('meetings.index') }}">&larr; {{ _("Meetings") }}</a>
   {% include "meetings/_room.html" %}
 </div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/meeting-room.js') }}" defer></script>
 {% endblock %}

@@ -1,44 +1,44 @@
 {% extends "base.html" %}
 {% block content %}
 <div class="container-wide citation-page">
-  <a class="back-link" href="{{ back_url }}">← {{ back_label or "Back to comparison" }}</a>
-  <h1 class="page-title">Source: {{ clause.policy.document_ref or (clause.policy.name ~ " sample policy contract") }}</h1>
-  <p class="page-sub">Opened from a comparison citation · page {{ view_page }}. Sample excerpt with fictional wording.</p>
+  <a class="back-link" href="{{ back_url }}">← {{ _(back_label or "Back to comparison") }}</a>
+  <h1 class="page-title">{{ _("Source:") }} {{ clause.policy.document_ref or _("{plan} sample policy contract", plan=clause.policy.name) }}</h1>
+  <p class="page-sub">{{ _("Opened from a comparison citation · page {page}. Sample excerpt with fictional wording.", page=view_page) }}</p>
 
   <div class="citation-grid">
-    <section class="card source-page" aria-label="Source page {{ view_page }}">
-      <ol class="source-lines">
+    <section class="card source-page" aria-label="{{ _('Source page {page}', page=view_page) }}">
+      <ol class="source-lines" lang="en">
         {% for row in lines %}
         <li class="source-line{% if row.id == clause.id %} is-cited{% endif %}"{% if row.id == clause.id %} id="cited-line" aria-current="true"{% endif %}>
-          <span class="line-no" aria-label="Line {{ row.line }}">{{ row.line }}</span>
+          <span class="line-no" aria-label="{{ _('Line {n}', n=row.line) }}">{{ row.line }}</span>
           <span class="line-text"><strong>{{ row.clause }}</strong> {{ row.text }}</span>
         </li>
         {% endfor %}
       </ol>
       <div class="pager">
-        {% if prev_url %}<a class="btn btn-small btn-secondary" href="{{ prev_url }}">‹ Prev</a>{% else %}<span class="btn btn-small btn-secondary is-unavailable" aria-disabled="true">‹ Prev</span>{% endif %}
-        {% if next_url %}<a class="btn btn-small btn-secondary" href="{{ next_url }}">Next ›</a>{% else %}<span class="btn btn-small btn-secondary is-unavailable" aria-disabled="true">Next ›</span>{% endif %}
-        <span class="small muted">Page {{ view_page }} · {{ pages|length }} sample pages</span>
-        {% if view_page != clause.page %}<a class="small" href="{{ cited_url }}">Back to cited line (page {{ clause.page }})</a>{% endif %}
+        {% if prev_url %}<a class="btn btn-small btn-secondary" href="{{ prev_url }}">{{ _("‹ Prev") }}</a>{% else %}<span class="btn btn-small btn-secondary is-unavailable" aria-disabled="true">{{ _("‹ Prev") }}</span>{% endif %}
+        {% if next_url %}<a class="btn btn-small btn-secondary" href="{{ next_url }}">{{ _("Next ›") }}</a>{% else %}<span class="btn btn-small btn-secondary is-unavailable" aria-disabled="true">{{ _("Next ›") }}</span>{% endif %}
+        <span class="small muted">{{ _("Page {page} · {count} sample pages", page=view_page, count=pages|length) }}</span>
+        {% if view_page != clause.page %}<a class="small" href="{{ cited_url }}">{{ _("Back to cited line (page {page})", page=clause.page) }}</a>{% endif %}
       </div>
     </section>
 
     <aside class="side">
       <section class="card">
         {% if cell %}
-          <span class="chip chip-warning">Cited by comparison</span>
-          <p class="claim">“{{ cell.finding }}”</p>
-          <span class="state state-{{ cell.state }}">{{ state_label }}</span>
+          <span class="chip chip-warning">{{ _("Cited by comparison") }}</span>
+          <p class="claim">“{{ _(cell.finding) }}”</p>
+          <span class="state state-{{ cell.state }}">{{ _(state_label) }}</span>
         {% else %}
-          <span class="chip chip-muted">Source clause</span>
+          <span class="chip chip-muted">{{ _("Source clause") }}</span>
         {% endif %}
-        <p class="matches">Matches: clause {{ clause.clause }}, line {{ clause.line }}</p>
-        <p class="small muted">Page {{ clause.page }} of the sample document.</p>
+        <p class="matches">{{ _("Matches: clause {clause}, line {line}", clause=clause.clause, line=clause.line) }}</p>
+        <p class="small muted">{{ _("Page {page} of the sample document.", page=clause.page) }}</p>
       </section>
       <section class="card">
-        <h2 class="card-title">Something unclear?</h2>
-        <p class="small muted">Send this clause and your question to your FC.</p>
-        <a class="btn btn-primary" href="{{ url_for('sharing.new', category='flagged_items') }}">Send to my FC</a>
+        <h2 class="card-title">{{ _("Something unclear?") }}</h2>
+        <p class="small muted">{{ _("Send this clause and your question to your FC.") }}</p>
+        <a class="btn btn-primary" href="{{ url_for('sharing.new', category='flagged_items') }}">{{ _("Send to my FC") }}</a>
       </section>
     </aside>
   </div>

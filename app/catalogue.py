@@ -16,6 +16,7 @@ Selector rules (every "pick a new plan" list must go through `selectable_policie
 from flask import current_app
 
 from .models import Document, PlanDocument, Policy
+from .i18n import _
 
 
 def prudential_enabled():
@@ -155,7 +156,8 @@ def contract_view(policy, ingested_slugs=None):
                 detail = (doc.version or "").split(";")[0].strip() or None
                 break
     if verified:
-        label = f"Contract wording verified (sample, {detail})" if detail else "Contract wording verified (sample)"
+        label = (_("Contract wording verified (sample, {detail})", detail=detail) if detail
+                 else "Contract wording verified (sample)")
     else:
         label = NOT_VERIFIED
     return {"verified": verified, "label": label}

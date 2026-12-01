@@ -6,6 +6,7 @@ sentence saying why and what to do next. The state changes as soon as an answer 
 we never guess a state for something the customer has not told us.
 """
 
+from .i18n import _
 from .questions import QUESTIONS, Option, Question, get_question_by_id
 
 
@@ -217,6 +218,7 @@ def _unsure_for(area, unsure):
 
 
 def summarise(areas):
+    """Built from areas that are already in the reader's language (see build)."""
     good = [a["label"] for a in areas if a["status"] == "covered"]
     partial = [a["label"] for a in areas if a["status"] == "partial"]
     gaps = [a["label"] for a in areas if a["status"] == "gap"]
@@ -225,19 +227,25 @@ def summarise(areas):
                     key=lambda a: (a["status"] != "gap", RANK[a["importance"]]))
     start = ranked[0] if ranked else None
     if start:
-        sentence = (f"Start with {start['label'].lower()}. " + start["headline"] + " " + start["why"]).strip()
+        sentence = (_("Start with {area}.", area=start["label"].lower()) + " " + start["headline"] + " "
+                    + start["why"]).strip()
     elif unknown and len(unknown) == len(areas):
-        sentence = "Answer a few questions and your map fills in."
+        sentence = _("Answer a few questions and your map fills in.")
     elif unknown:
-        sentence = "No gaps found in what you told us. " + ", ".join(unknown) + " still need an answer."
+        sentence = _("No gaps found in what you told us. {areas} still need an answer.", areas=", ".join(unknown))
     else:
-        sentence = "Everything you told us looks covered. Keep it up to date as life changes."
+        sentence = _("Everything you told us looks covered. Keep it up to date as life changes.")
     return {"good": good, "partial": partial, "gaps": gaps, "unknown": unknown,
             "start_with": start["key"] if start else None, "sentence": sentence}
+
+
+def _translated(area):
+    """The area's words in the reader's language. Keys and states stay as they are."""
+    return {**area, **{k: _(area[k]) for k in ("label", "tag", "headline", "why", "next")}}
 
 
 def build(answers):
     """The whole map from a {question_id: QuestionnaireAnswer} dict."""
     facts, unsure = facts_from_answers(answers)
-    areas = assess(facts, unsure)
+    areas = [_translated(a) for a in assess(facts, unsure)]
     return {"areas": areas, "summary": summarise(areas)}

@@ -1,32 +1,32 @@
 {% extends "base.html" %}
 {% macro soon_button(label, kind="secondary") %}
-  <button type="button" class="btn btn-{{ kind }} is-unavailable" disabled aria-disabled="true">{{ label }} <span class="pill">Soon</span></button>
+  <button type="button" class="btn btn-{{ kind }} is-unavailable" disabled aria-disabled="true">{{ label }} <span class="pill">{{ _("Soon") }}</span></button>
 {% endmacro %}
 {% block content %}
 <div class="container-wide">
 
   <div class="dash-head">
     <div>
-      <h1 class="page-title">{% if first_visit %}Welcome{% else %}Welcome back{% endif %}, {{ current_user.first_name }} 👋</h1>
-      <p class="page-sub">Here's your protection overview. Everything here is an estimate to be confirmed with your Financial Consultant (FC).</p>
+      <h1 class="page-title">{% if first_visit %}{{ _("Welcome, {name}", name=current_user.first_name) }}{% else %}{{ _("Welcome back, {name}", name=current_user.first_name) }}{% endif %} 👋</h1>
+      <p class="page-sub">{{ _("Here's your protection overview. Everything here is an estimate to be confirmed with your Financial Consultant (FC).") }}</p>
     </div>
     <div class="dash-actions">
-      <a class="btn btn-secondary" href="{{ url_for('simulator.index') }}">Simulate a change</a>
-      <a class="btn btn-secondary" href="{{ url_for('ask.index') }}" id="ask-ai">Ask AI</a>
-      <a class="btn btn-primary" href="{{ url_for('plans.index') }}">Find a plan</a>
+      <a class="btn btn-secondary" href="{{ url_for('simulator.index') }}">{{ _("Simulate a change") }}</a>
+      <a class="btn btn-secondary" href="{{ url_for('ask.index') }}" id="ask-ai">{{ _("Ask AI") }}</a>
+      <a class="btn btn-primary" href="{{ url_for('plans.index') }}">{{ _("Find a plan") }}</a>
     </div>
   </div>
-  <p class="note">Buttons marked “Soon” are not available in this build.</p>
+  <p class="note">{{ _("Buttons marked “Soon” are not available in this build.") }}</p>
 
   <section class="demo-section" aria-labelledby="demo-title">
     <div class="demo-head">
-      <span class="chip chip-muted" id="demo-title">Tailored to your answers</span>
-      <p class="small muted">The map covers six areas and shows what looks good and where the gaps are.</p>
+      <span class="chip chip-muted" id="demo-title">{{ _("Tailored to your answers") }}</span>
+      <p class="small muted">{{ _("The map covers six areas and shows what looks good and where the gaps are.") }}</p>
     </div>
     <div class="dash-grid dash-grid-single">
       <section class="card breakdown-card" aria-labelledby="breakdown-title" id="tailored-breakdown">
-        <h2 class="card-title" id="breakdown-title">Your coverage map</h2>
-        <p class="muted small">Built from your own answers across six areas. It changes when your answers do.</p>
+        <h2 class="card-title" id="breakdown-title">{{ _("Your coverage map") }}</h2>
+        <p class="muted small">{{ _("Built from your own answers across six areas. It changes when your answers do.") }}</p>
         <script type="application/json" id="map-data">{{ cmap | tojson }}</script>
         <div id="coverage-map-dashboard" class="coverage-map"></div>
         <noscript>
@@ -34,23 +34,23 @@
             {% for a in cmap.areas %}<li id="dash-area-{{ a.key }}"><strong>{{ a.label }}</strong>: {{ a.tag }}. {{ a.headline }} {{ a.why }}</li>{% endfor %}
           </ul>
         </noscript>
-        <a class="btn btn-secondary btn-small" id="update-answers" href="{{ url_for('discovery.index') }}">Update my answers</a>
+        <a class="btn btn-secondary btn-small" id="update-answers" href="{{ url_for('discovery.index') }}">{{ _("Update my answers") }}</a>
       </section>
     </div>
   </section>
   <section class="card priorities-card" aria-labelledby="priorities-title">
-    <h2 class="card-title" id="priorities-title">Review priorities</h2>
-    <p class="muted small">Topics worth talking through with your FC, ranked from your answers. This is not a score or a recommendation to buy.</p>
+    <h2 class="card-title" id="priorities-title">{{ _("Review priorities") }}</h2>
+    <p class="muted small">{{ _("Topics worth talking through with your FC, ranked from your answers. This is not a score or a recommendation to buy.") }}</p>
     {% if priorities %}
     <ol class="priority-list">
       {% for p in priorities %}
       <li class="priority">
         <div class="priority-num" aria-hidden="true">{{ loop.index }}</div>
         <div>
-          <h3>{{ p.title }}</h3>
+          <h3>{{ _(p.title) }}</h3>
           <ul class="triggers">
             {% for caption, answer, reason in p.triggers %}
-            <li><span class="trigger-answer">{{ caption }}: {{ answer }}.</span> {{ reason }}</li>
+            <li><span class="trigger-answer">{{ _(caption) }}: {{ _(answer) }}.</span> {{ _(reason) }}</li>
             {% endfor %}
           </ul>
         </div>
@@ -58,34 +58,34 @@
       {% endfor %}
     </ol>
     {% else %}
-    <p class="empty">Your answers don't point to a specific topic yet, so none are suggested. Skipped answers and typed-in “Other” answers are not used for this.</p>
+    <p class="empty">{{ _("Your answers don't point to a specific topic yet, so none are suggested. Skipped answers and typed-in “Other” answers are not used for this.") }}</p>
     {% endif %}
   </section>
 
   <section class="card summary-card" aria-labelledby="summary-title">
     <div>
-      <h2 class="card-title" id="summary-title">Your summary</h2>
+      <h2 class="card-title" id="summary-title">{{ _("Your summary") }}</h2>
       {% if summary %}
-      <p class="summary-text">{% for label, value in summary %}<span class="summary-item"><span class="muted">{{ label }}:</span> {{ value }}</span>{% if not loop.last %} · {% endif %}{% endfor %}</p>
+      <p class="summary-text">{% for label, value in summary %}<span class="summary-item"><span class="muted">{{ _(label) }}:</span> {{ _(value) }}</span>{% if not loop.last %} · {% endif %}{% endfor %}</p>
       {% else %}
-      <p class="summary-text muted">You skipped every question, so there is nothing to summarise yet.</p>
+      <p class="summary-text muted">{{ _("You skipped every question, so there is nothing to summarise yet.") }}</p>
       {% endif %}
-      <p class="muted small">Nothing is shared with your FC unless you choose to share it. You choose what, and you can stop at any time.</p>
+      <p class="muted small">{{ _("Nothing is shared with your FC unless you choose to share it. You choose what, and you can stop at any time.") }}</p>
     </div>
-    <a class="btn btn-primary" href="{{ url_for('sharing.new', category='profile_answers') }}">Send to my FC</a>
+    <a class="btn btn-primary" href="{{ url_for('sharing.new', category='profile_answers') }}">{{ _("Send to my FC") }}</a>
   </section>
 
   <section aria-labelledby="plans-title">
     <div class="section-head">
       <div>
-        <h2 class="section-title" id="plans-title">Top 3 plans for you</h2>
+        <h2 class="section-title" id="plans-title">{{ _("Top 3 plans for you") }}</h2>
         {% if top.any_match %}
-        <p class="muted small">Matched to your questionnaire answers. This is not advice to buy. Fictional demo data: invented plans and prices.</p>
+        <p class="muted small">{{ _("Matched to your questionnaire answers. This is not advice to buy. Fictional demo data: invented plans and prices.") }}</p>
         {% else %}
-        <p class="muted small">None of the sample plans matched your answers, so these are the first three plans, shown without a match tag. This is not advice to buy. Fictional demo data: invented plans and prices.</p>
+        <p class="muted small">{{ _("None of the sample plans matched your answers, so these are the first three plans, shown without a match tag. This is not advice to buy. Fictional demo data: invented plans and prices.") }}</p>
         {% endif %}
       </div>
-      <a class="small" href="{{ url_for('plans.index') }}">View all plans →</a>
+      <a class="small" href="{{ url_for('plans.index') }}">{{ _("View all plans") }} →</a>
     </div>
     {% if top.plans %}
     <div class="plan-grid">
@@ -93,24 +93,24 @@
       {% set plan = item.policy %}
       <article class="card plan-card">
         <div class="chips">
-          {% if item.best %}<span class="chip chip-success">Best match</span>{% endif %}
-          <span class="chip chip-info">{{ plan.type }}</span>
-          <span class="chip chip-muted">Demo data</span>
+          {% if item.best %}<span class="chip chip-success">{{ _("Best match") }}</span>{% endif %}
+          <span class="chip chip-info">{{ _(plan.type) }}</span>
+          <span class="chip chip-muted">{{ _("Demo data") }}</span>
         </div>
         <h3>{{ plan.name }}</h3>
-        <p class="muted small">{{ plan.description }}</p>
+        <p class="muted small">{{ _(plan.description) }}</p>
         {% if item.reason %}<p class="match-reason small">{{ item.reason }}</p>{% endif %}
-        <p class="price">{{ plan.monthly_premium_cents | money }}<span class="muted small"> /mo</span></p>
+        <p class="price">{{ plan.monthly_premium_cents | money }}<span class="muted small"> {{ _("/mo") }}</span></p>
         <div class="plan-actions">
-          <a class="btn btn-primary" href="{{ url_for('plans.detail', plan_id=plan.id) }}">View plan</a>
+          <a class="btn btn-primary" href="{{ url_for('plans.detail', plan_id=plan.id) }}">{{ _("View plan") }}</a>
           {% set other = top.plans | rejectattr('policy.id', 'equalto', plan.id) | list %}
-          <a class="btn btn-secondary" href="{{ url_for('compare.index', a=plan.id, b=(other[0].policy.id if other else None)) }}" aria-label="Compare {{ plan.name }} with another plan">Compare</a>
+          <a class="btn btn-secondary" href="{{ url_for('compare.index', a=plan.id, b=(other[0].policy.id if other else None)) }}" aria-label="{{ _('Compare {plan} with another plan', plan=plan.name) }}">{{ _("Compare") }}</a>
         </div>
       </article>
       {% endfor %}
     </div>
     {% else %}
-    <p class="empty">No sample plans are loaded. Load the demo data with <code>flask seed-demo</code>.</p>
+    <p class="empty">{{ _("No sample plans are loaded. Load the demo data with") }} <code>flask seed-demo</code>.</p>
     {% endif %}
   </section>
 </div>

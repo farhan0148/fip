@@ -1,16 +1,16 @@
 {% extends "base.html" %}
 {% macro cell_view(c, a, b) %}
   <td class="cmp-cell" id="cell-{{ c.policy.id }}-{{ c.row_key }}">
-    <span class="state state-{{ c.state }}">{{ c.state_label }}</span>
-    <p class="finding">{{ c.finding }}</p>
+    <span class="state state-{{ c.state }}">{{ _(c.state_label) }}</span>
+    <p class="finding"{% if c.policy.slug %} lang="en"{% endif %}>{{ _(c.finding) }}</p>
     {% if c.paragraph %}
-      <a class="clause-link" href="{{ url_for('citations.view', paragraph_id=c.paragraph.id, plan=c.policy.slug) }}">Sample contract · p.{{ c.paragraph.page }}{% if c.paragraph.clause_number %}, cl.{{ c.paragraph.clause_number }}{% endif %}</a>
-      <blockquote class="original">“{{ c.paragraph.text }}”</blockquote>
+      <a class="clause-link" href="{{ url_for('citations.view', paragraph_id=c.paragraph.id, plan=c.policy.slug) }}">{{ _("Sample contract") }} · p.{{ c.paragraph.page }}{% if c.paragraph.clause_number %}, cl.{{ c.paragraph.clause_number }}{% endif %}</a>
+      <blockquote class="original"><span lang="en">“{{ c.paragraph.text }}”</span></blockquote>
     {% elif c.clause %}
-      <a class="clause-link" href="{{ url_for('compare.citation', clause_id=c.clause.id, cell=c.cell.id, a=a.id, b=b.id) }}">Policy contract · p.{{ c.clause.page }}, cl.{{ c.clause.clause }}, line {{ c.clause.line }}</a>
-      <blockquote class="original">“{{ c.clause.text }}”</blockquote>
+      <a class="clause-link" href="{{ url_for('compare.citation', clause_id=c.clause.id, cell=c.cell.id, a=a.id, b=b.id) }}">{{ _("Policy contract") }} · {{ _("p.{page}, cl.{clause}, line {line}", page=c.clause.page, clause=c.clause.clause, line=c.clause.line) }}</a>
+      <blockquote class="original"><span lang="en">“{{ c.clause.text }}”</span></blockquote>
     {% else %}
-      <span class="no-source">{{ "No source paragraph" if c.policy.slug else "No source clause found" }}</span>
+      <span class="no-source">{{ _("No source paragraph") if c.policy.slug else _("No source clause found") }}</span>
     {% endif %}
     {% if c.can_flag %}
       <form method="post" action="{{ url_for('compare.flag') }}" class="flag-form">
@@ -20,10 +20,10 @@
         <input type="hidden" name="a" value="{{ a.id }}">
         <input type="hidden" name="b" value="{{ b.id }}">
         {% if c.flagged %}
-          <span class="flagged-note">Flagged for your FC to verify</span>
-          <button type="submit" class="btn btn-small btn-secondary">Remove flag</button>
+          <span class="flagged-note">{{ _("Flagged for your FC to verify") }}</span>
+          <button type="submit" class="btn btn-small btn-secondary">{{ _("Remove flag") }}</button>
         {% else %}
-          <button type="submit" class="btn btn-small btn-secondary">Flag for my FC to verify</button>
+          <button type="submit" class="btn btn-small btn-secondary">{{ _("Flag for my FC to verify") }}</button>
         {% endif %}
       </form>
     {% endif %}
@@ -32,86 +32,86 @@
 
 {% block content %}
 <div class="container-wide compare-page">
-  <h1 class="page-title">Compare policies</h1>
-  <p class="page-sub">Plain-language findings, each linked to the exact policy wording. {% if real %}Findings come from the sample contract wording and are checked against it before they are shown.{% else %}All plans here are fictional demo data.{% endif %}</p>
+  <h1 class="page-title">{{ _("Compare policies") }}</h1>
+  <p class="page-sub">{{ _("Plain-language findings, each linked to the exact policy wording.") }} {% if real %}{{ _("Findings come from the sample contract wording and are checked against it before they are shown.") }}{% else %}{{ _("All plans here are fictional demo data.") }}{% endif %}</p>
 
   {% if not ready %}
-    {% if real %}<p class="empty">At least two plans with contract wording are needed to compare. Run <code>flask import-catalogue</code>, <code>flask ingest-contracts</code> and <code>flask generate-comparison</code>.</p>{% else %}<p class="empty">Two sample plans are needed to compare. Load the demo data with <code>flask seed-demo</code>.</p>{% endif %}
-    <a class="btn btn-secondary" href="{{ url_for('sharing.new', category='flagged_items') }}">Send flagged items to my FC</a>
+    {% if real %}<p class="empty">{{ _("At least two plans with contract wording are needed to compare. Run these commands:") }} <code>flask import-catalogue</code>, <code>flask ingest-contracts</code>, <code>flask generate-comparison</code>.</p>{% else %}<p class="empty">{{ _("Two sample plans are needed to compare. Load the demo data with") }} <code>flask seed-demo</code>.</p>{% endif %}
+    <a class="btn btn-secondary" href="{{ url_for('sharing.new', category='flagged_items') }}">{{ _("Send flagged items to my FC") }}</a>
   {% else %}
 
   <form method="get" action="{{ url_for('compare.index') }}" class="picker" id="picker-form">
     <div class="picker-field">
-      <label for="plan-a">First plan</label>
+      <label for="plan-a">{{ _("First plan") }}</label>
       <select id="plan-a" name="a">
-        {% for p in policies %}<option value="{{ p.id }}"{% if p.id == a.id %} selected{% endif %}>{{ p.name }} ({{ p.type }})</option>{% endfor %}
+        {% for p in policies %}<option value="{{ p.id }}"{% if p.id == a.id %} selected{% endif %}>{{ p.name }} ({{ _(p.type) }})</option>{% endfor %}
       </select>
     </div>
     <div class="picker-field">
-      <label for="plan-b">Second plan</label>
+      <label for="plan-b">{{ _("Second plan") }}</label>
       <select id="plan-b" name="b">
-        {% for p in policies %}<option value="{{ p.id }}"{% if p.id == b.id %} selected{% endif %}>{{ p.name }} ({{ p.type }})</option>{% endfor %}
+        {% for p in policies %}<option value="{{ p.id }}"{% if p.id == b.id %} selected{% endif %}>{{ p.name }} ({{ _(p.type) }})</option>{% endfor %}
       </select>
     </div>
-    <button type="submit" class="btn btn-primary">Update comparison</button>
+    <button type="submit" class="btn btn-primary">{{ _("Update comparison") }}</button>
   </form>
-  {% if notice %}<p class="form-error" role="alert">{{ notice }}</p>{% endif %}
-  {% if generate_message %}<p class="notice" role="status">{{ generate_message }}</p>{% endif %}
+  {% if notice %}<p class="form-error" role="alert">{{ _(notice) }}</p>{% endif %}
+  {% if generate_message %}<p class="notice" role="status">{{ _(generate_message) }}</p>{% endif %}
   {% for p in missing %}
   <form method="post" action="{{ url_for('compare.generate') }}" class="generate-form">
     <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
     <input type="hidden" name="policy_id" value="{{ p.id }}">
     <input type="hidden" name="other" value="{{ (b.id if p.id == a.id else a.id) }}">
-    <p class="small muted">No findings have been generated for {{ p.name }} yet.</p>
-    <button type="submit" class="btn btn-secondary">Generate findings for {{ p.name }}</button>
+    <p class="small muted">{{ _("No findings have been generated for {plan} yet.", plan=p.name) }}</p>
+    <button type="submit" class="btn btn-secondary">{{ _("Generate findings for {plan}", plan=p.name) }}</button>
   </form>
   {% endfor %}
-  {% if same_wording %}<p class="small muted">These two plans are in the same part of the sample contract, so their wording findings can match. Benefit amounts are in each plan's Benefits Schedule.</p>{% endif %}
+  {% if same_wording %}<p class="small muted">{{ _("These two plans are in the same part of the sample contract, so their wording findings can match. Benefit amounts are in each plan's Benefits Schedule.") }}</p>{% endif %}
 
   <div class="compare-wrap">
     <div class="compare-toolbar">
-      <div class="legend" aria-label="Cell states">
-        <span class="small muted">Cell states:</span>
-        {% for key, label in states %}<span class="state state-{{ key }}">{{ label }}</span>{% endfor %}
-        <span class="small muted">“Not included” appears only when the wording says so.</span>
+      <div class="legend" aria-label="{{ _('Cell states') }}">
+        <span class="small muted">{{ _("Cell states:") }}</span>
+        {% for key, label in states %}<span class="state state-{{ key }}">{{ _(label) }}</span>{% endfor %}
+        <span class="small muted">{{ _("“Not included” appears only when the wording says so.") }}</span>
       </div>
-      <label class="toggle"><input type="checkbox" id="show-original"> Show original wording</label>
+      <label class="toggle"><input type="checkbox" id="show-original"> {{ _("Show original wording") }}</label>
     </div>
 
     <div class="table-scroll">
     <table class="cmp-table">
-      <caption class="sr-only">Comparison of {{ a.name }} and {{ b.name }}</caption>
+      <caption class="sr-only">{{ _("Comparison of {a} and {b}", a=a.name, b=b.name) }}</caption>
       <thead>
         <tr>
-          <th scope="col">Policy</th>
+          <th scope="col">{{ _("Policy") }}</th>
           {% for p in (a, b) %}
-          <th scope="col">{{ p.name }}<span class="th-sub">{{ p.type }} · {% if real %}Premium varies{% else %}{{ p.monthly_premium_cents | money }}/mo{% endif %}</span></th>
+          <th scope="col">{{ p.name }}<span class="th-sub">{{ _(p.type) }} · {% if real %}{{ _("Premium varies") }}{% else %}{{ p.monthly_premium_cents | money }}{{ _("/mo") }}{% endif %}</span></th>
           {% endfor %}
         </tr>
       </thead>
       <tbody>
         {% if real %}<tr>
-          <th scope="row">Premium</th>
+          <th scope="row">{{ _("Premium") }}</th>
           {% for p in (a, b) %}
           <td class="cmp-cell" id="cell-{{ p.id }}-premium">
-            <p class="finding">Premium varies. See {% if premiums[p.id].url %}<a href="{{ premiums[p.id].url }}" target="_blank" rel="noopener noreferrer">Prudential's official rate tables</a>{% else %}Prudential's official rate tables{% endif %}</p>
+            <p class="finding">{{ _("Premium varies. See") }} {% if premiums[p.id].url %}<a href="{{ premiums[p.id].url }}" target="_blank" rel="noopener noreferrer">{{ _("Prudential's official rate tables") }}</a>{% else %}{{ _("Prudential's official rate tables") }}{% endif %}</p>
           </td>
           {% endfor %}
         </tr>{% endif %}
         {% if shared %}
-        <tr class="band"><th colspan="3" scope="colgroup">Shared rows · comparable across both plans</th></tr>
+        <tr class="band"><th colspan="3" scope="colgroup">{{ _("Shared rows · comparable across both plans") }}</th></tr>
         {% for row in shared %}
         <tr>
-          <th scope="row">{{ row.label }}</th>
+          <th scope="row">{{ _(row.label) }}</th>
           {% for c in row.cells %}{{ cell_view(c, a, b) }}{% endfor %}
         </tr>
         {% endfor %}
         {% endif %}
         {% if distinctive %}
-        <tr class="band band-warn"><th colspan="3" scope="colgroup">Distinctive benefits · only one plan mentions these</th></tr>
+        <tr class="band band-warn"><th colspan="3" scope="colgroup">{{ _("Distinctive benefits · only one plan mentions these") }}</th></tr>
         {% for row in distinctive %}
         <tr>
-          <th scope="row">{{ row.label }}<span class="auto-tag">Auto-detected</span></th>
+          <th scope="row">{{ _(row.label) }}<span class="auto-tag">{{ _("Auto-detected") }}</span></th>
           {% for c in row.cells %}{{ cell_view(c, a, b) }}{% endfor %}
         </tr>
         {% endfor %}
@@ -121,8 +121,8 @@
     </div>
 
     <div class="compare-foot">
-      <p class="small muted">Clause links open the source page at the exact line. Findings are plain-language estimates to be confirmed with your FC.</p>
-      <a class="btn btn-secondary" href="{{ url_for('sharing.new', category='flagged_items') }}">Send flagged items to my FC ({{ flag_count }})</a>
+      <p class="small muted">{{ _("Clause links open the source page at the exact line. Findings are plain-language estimates to be confirmed with your FC.") }}</p>
+      <a class="btn btn-secondary" href="{{ url_for('sharing.new', category='flagged_items') }}">{{ _("Send flagged items to my FC ({n})", n=flag_count) }}</a>
     </div>
   </div>
   {% endif %}

@@ -1,15 +1,15 @@
 {% extends "base.html" %}
 {% block content %}
 <div class="container-narrow">
-  <a class="back-link" href="{{ url_for('notes.index') }}">&larr; Saved Notes</a>
+  <a class="back-link" href="{{ url_for('notes.index') }}">&larr; {{ _("Saved Notes") }}</a>
   <h1 class="page-title">{{ meeting.title }}</h1>
-  <p class="page-sub">Meeting on {{ meeting.scheduled_at.strftime("%d %b %Y") }} with {{ meeting.fc.full_name }}. Sent {{ note.sent_at.strftime("%d %b %Y") }}.</p>
+  <p class="page-sub">{{ _("Meeting on {date} with {name}. Sent {sent}.", date=meeting.scheduled_at | ldate, name=meeting.fc.full_name, sent=note.sent_at | ldate) }}</p>
   <section class="card" id="saved-note">
     {% for key, title in sections %}
-    <h2 class="data-sub">{{ title }}</h2>
-    {% if data[key] %}<ul class="plain-list">{% for item in data[key] %}<li>&bull; {{ item }}</li>{% endfor %}</ul>{% else %}<p class="muted small">None</p>{% endif %}
+    <h2 class="data-sub">{{ _(title) }}</h2>
+    {% if data[key] %}<ul class="plain-list">{% for item in data[key] %}<li>&bull; {{ item }}</li>{% endfor %}</ul>{% else %}<p class="muted small">{{ _("None") }}</p>{% endif %}
     {% endfor %}
   </section>
-  <p class="small muted">Written by your FC after the meeting. These notes are not an insurance recommendation or a contract.</p>
+  <p class="small muted">{{ _("Written by your FC after the meeting. These notes are not an insurance recommendation or a contract.") }}</p>
 </div>
 {% endblock %}

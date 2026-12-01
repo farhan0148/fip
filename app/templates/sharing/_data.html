@@ -2,43 +2,43 @@
 {% macro show(data) %}
   {% if data.kind == "profile" %}
     <dl class="data-list">
-      <div><dt>Name</dt><dd>{{ data.name }}</dd></div>
+      <div><dt>{{ _("Name") }}</dt><dd>{{ data.name }}</dd></div>
       {% for caption, value in data.answers %}
-      <div><dt>{{ caption }}</dt><dd>{% if value %}{{ value }}{% else %}<em class="muted">Not answered</em>{% endif %}</dd></div>
+      <div><dt>{{ _(caption) }}</dt><dd>{% if value %}{{ _(value) }}{% else %}<em class="muted">{{ _("Not answered") }}</em>{% endif %}</dd></div>
       {% endfor %}
     </dl>
   {% elif data.kind == "simulator" %}
     {% if not data.saved %}
-      <p class="muted">No scenario has been saved yet. There is nothing to see until one is saved.</p>
+      <p class="muted">{{ _("No scenario has been saved yet. There is nothing to see until one is saved.") }}</p>
     {% else %}
-      <p class="small muted">Last saved {{ data.saved_at.strftime("%d %b %Y, %H:%M") }}. Estimates only, to be confirmed with the FC.</p>
+      <p class="small muted">{{ _("Last saved {time}. Estimates only, to be confirmed with the FC.", time=data.saved_at | ldate(time=True)) }}</p>
       <dl class="data-list">
-        {% for label, value in data.fields %}<div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endfor %}
-        <div><dt>Added plans</dt><dd>{% if data.plans %}{{ data.plans | join(", ") }}{% else %}None{% endif %}</dd></div>
+        {% for label, value in data.fields %}<div><dt>{{ _(label) }}</dt><dd>{{ value }}</dd></div>{% endfor %}
+        <div><dt>{{ _("Added plans") }}</dt><dd>{% if data.plans %}{{ data.plans | join(", ") }}{% else %}{{ _("None") }}{% endif %}</dd></div>
       </dl>
       {% if data.events %}
-      <p class="data-sub">Life events</p>
-      <ul class="data-bullets">{% for label, age, amount in data.events %}<li>{{ label }} at age {{ age }}: {{ amount }}</li>{% endfor %}</ul>
+      <p class="data-sub">{{ _("Life events") }}</p>
+      <ul class="data-bullets">{% for label, age, amount in data.events %}<li>{{ _("{event} at age {age}: {amount}", event=_(label), age=age, amount=amount) }}</li>{% endfor %}</ul>
       {% endif %}
-      <p class="data-sub">Calculated gaps</p>
-      <dl class="data-list">{% for label, value in data.gaps %}<div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endfor %}</dl>
+      <p class="data-sub">{{ _("Calculated gaps") }}</p>
+      <dl class="data-list">{% for label, value in data.gaps %}<div><dt>{{ _(label) }}</dt><dd>{{ _(value) }}</dd></div>{% endfor %}</dl>
       {% if data.changes %}
-      <p class="data-sub">Effect of each change on the gap</p>
-      <ul class="data-bullets">{% for label, value in data.changes %}<li>{{ label }}: {{ value }}</li>{% endfor %}</ul>
+      <p class="data-sub">{{ _("Effect of each change on the gap") }}</p>
+      <ul class="data-bullets">{% for label, value in data.changes %}<li>{{ _(label) }}: {{ value }}</li>{% endfor %}</ul>
       {% endif %}
     {% endif %}
   {% elif data.kind == "flagged" %}
     {% if not data.entries %}
-      <p class="muted">Nothing has been flagged yet.</p>
+      <p class="muted">{{ _("Nothing has been flagged yet.") }}</p>
     {% else %}
       <ul class="flag-items">
         {% for item in data.entries %}
         <li>
-          <strong>{{ item.plan }} · {{ item.row }}</strong>
-          <span class="state state-unconfirmed">{{ item.state }}</span>
-          <p>{{ item.finding }}</p>
-          {% if item.source %}<p class="small muted">Cited wording ({{ item.source }}): “{{ item.wording }}”</p>
-          {% else %}<p class="small muted">No source clause found.</p>{% endif %}
+          <strong>{{ item.plan }} · {{ _(item.row) }}</strong>
+          <span class="state state-unconfirmed">{{ _(item.state) }}</span>
+          <p>{{ _(item.finding) }}</p>
+          {% if item.source %}<p class="small muted">{{ _("Cited wording ({source}):", source=item.source) }} <span lang="en">“{{ item.wording }}”</span></p>
+          {% else %}<p class="small muted">{{ _("No source clause found.") }}</p>{% endif %}
         </li>
         {% endfor %}
       </ul>

@@ -6,29 +6,33 @@
 //   gap  = need - existing death cover
 (function (root) {
   "use strict";
+  // The page's interface language (app/static/js/i18n.js). In Node tests there is none, so English is used.
+  var tr = root.tr || function (text, values) {
+    return !values ? text : text.replace(/\{(\w+)\}/g, function (whole, name) { return name in values ? String(values[name]) : whole; });
+  };
 
   var MAX_AMOUNT = 1000000000;
   var AGE_MIN = 18, AGE_MAX = 99, EVENT_AGE_MAX = 100;
   var MAX_EVENTS = 12, MAX_PLANS = 3, MAX_SUPPORT_YEARS = 60;
 
   var FIELDS = {
-    age: { label: "Your age today", kind: "age" },
-    support_years: { label: "Years of support", kind: "years" },
-    support_annual: { label: "Annual support amount", kind: "money" },
-    housing_debt: { label: "Housing debt", kind: "money" },
-    other_debts: { label: "Other debts", kind: "money" },
-    savings: { label: "Savings available", kind: "money" },
-    existing_cover: { label: "Existing death cover", kind: "money" }
+    age: { label: tr("Your age today"), kind: "age" },
+    support_years: { label: tr("Years of support"), kind: "years" },
+    support_annual: { label: tr("Annual support amount"), kind: "money" },
+    housing_debt: { label: tr("Housing debt"), kind: "money" },
+    other_debts: { label: tr("Other debts"), kind: "money" },
+    savings: { label: tr("Savings available"), kind: "money" },
+    existing_cover: { label: tr("Existing death cover"), kind: "money" }
   };
 
   var EVENT_TYPES = {
-    buy_home: { label: "Buy a home", supported: true, target: "housing_debt", direction: 1, signed: false, inputLabel: "Housing debt" },
-    new_child: { label: "New child", supported: true, target: "support", direction: 1, signed: false, inputLabel: "Support need" },
-    income_change: { label: "Income change", supported: true, target: "support", direction: 1, signed: true, inputLabel: "Support need" },
-    pay_down_mortgage: { label: "Pay down mortgage", supported: true, target: "housing_debt", direction: -1, signed: false, inputLabel: "Housing debt" },
-    retire_55: { label: "Retire at 55", supported: false },
-    retire_65: { label: "Retire at 65", supported: false },
-    job_break: { label: "Job break (12 months)", supported: false }
+    buy_home: { label: tr("Buy a home"), supported: true, target: "housing_debt", direction: 1, signed: false, inputLabel: tr("Housing debt") },
+    new_child: { label: tr("New child"), supported: true, target: "support", direction: 1, signed: false, inputLabel: tr("Support need") },
+    income_change: { label: tr("Income change"), supported: true, target: "support", direction: 1, signed: true, inputLabel: tr("Support need") },
+    pay_down_mortgage: { label: tr("Pay down mortgage"), supported: true, target: "housing_debt", direction: -1, signed: false, inputLabel: tr("Housing debt") },
+    retire_55: { label: tr("Retire at 55"), supported: false },
+    retire_65: { label: tr("Retire at 65"), supported: false },
+    job_break: { label: tr("Job break (12 months)"), supported: false }
   };
 
   var DIGITS = /^-?(?:[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+)$/;
@@ -48,10 +52,10 @@
 
   function readNumber(raw, label, low, high, what) {
     var p = parseAmount(raw);
-    if (p.error === "blank") return { error: "Enter " + label.toLowerCase() + ". Use 0 if it does not apply." };
-    if (p.error === "format") return { error: label + ": use " + what + ", for example 50,000." };
+    if (p.error === "blank") return { error: tr("Enter {field}. Use 0 if it does not apply.", {field: label.toLowerCase()}) };
+    if (p.error === "format") return { error: tr("{field}: use {what}, for example 50,000.", {field: label, what: what}) };
     if (p.value < low || p.value > high) {
-      return { error: label + ": enter a value from " + (low < 0 ? "-" + group(-low) : group(low)) + " to " + group(high) + "." };
+      return { error: tr("{field}: enter a value from {low} to {high}.", {field: label, low: low < 0 ? "-" + group(-low) : group(low), high: group(high)}) };
     }
     return { value: p.value };
   }
@@ -89,9 +93,9 @@
     var fields = {};
 
     Object.keys(FIELDS).forEach(function (key) {
-      var def = FIELDS[key], low = 0, high = MAX_AMOUNT, what = "whole dollars";
-      if (def.kind === "age") { low = AGE_MIN; high = AGE_MAX; what = "a whole number of years"; }
-      if (def.kind === "years") { high = MAX_SUPPORT_YEARS; what = "a whole number of years"; }
+      var def = FIELDS[key], low = 0, high = MAX_AMOUNT, what = tr("whole dollars");
+      if (def.kind === "age") { low = AGE_MIN; high = AGE_MAX; what = tr("a whole number of years"); }
+      if (def.kind === "years") { high = MAX_SUPPORT_YEARS; what = tr("a whole number of years"); }
       var r = readNumber(rawFields[key], def.label, low, high, what);
       if (r.error) errors[key] = r.error; else fields[key] = r.value;
     });
@@ -99,13 +103,13 @@
     var plans = [];
     var rawPlans = (payload && payload.plans) || [];
     if (rawPlans.length > MAX_PLANS) {
-      errors.plans = "Choose up to " + MAX_PLANS + " plans.";
+      errors.plans = tr("Choose up to {n} plans.", {n: MAX_PLANS});
     } else {
       for (var i = 0; i < rawPlans.length; i++) {
         var id = rawPlans[i];
-        if (typeof id !== "number" || !byId[id]) { errors.plans = "One of the selected plans is not available."; break; }
+        if (typeof id !== "number" || !byId[id]) { errors.plans = tr("One of the selected plans is not available."); break; }
         if (!byId[id].addable) { errors.plans = byId[id].name + " has no death benefit, so it cannot be added."; break; }
-        if (plans.indexOf(id) !== -1) { errors.plans = "Each plan can be added once."; break; }
+        if (plans.indexOf(id) !== -1) { errors.plans = tr("Each plan can be added once."); break; }
         plans.push(id);
       }
     }
@@ -113,20 +117,20 @@
     var events = [];
     var rawEvents = (payload && payload.events) || [];
     if (rawEvents.length > MAX_EVENTS) {
-      errors.events = "Use at most " + MAX_EVENTS + " life events.";
+      errors.events = tr("Use at most {n} life events.", {n: MAX_EVENTS});
       rawEvents = [];
     }
     rawEvents.forEach(function (item, index) {
       var prefix = "events." + index;
       item = item || {};
       var info = EVENT_TYPES[item.type];
-      if (!info) errors[prefix + ".type"] = "Choose an event type.";
-      else if (!info.supported) errors[prefix + ".type"] = info.label + " is not modelled yet. Choose another event.";
+      if (!info) errors[prefix + ".type"] = tr("Choose an event type.");
+      else if (!info.supported) errors[prefix + ".type"] = tr("{event} is not modelled yet. Choose another event.", {event: info.label});
       var lowAge = fields.age !== undefined ? fields.age : AGE_MIN;
-      var age = readNumber(item.age, "Event age", lowAge, EVENT_AGE_MAX, "a whole number of years");
+      var age = readNumber(item.age, tr("Event age"), lowAge, EVENT_AGE_MAX, tr("a whole number of years"));
       if (age.error) errors[prefix + ".age"] = age.error;
       var signed = !!(info && info.signed);
-      var amount = readNumber(item.amount, "Event amount", signed ? -MAX_AMOUNT : 0, MAX_AMOUNT, "whole dollars");
+      var amount = readNumber(item.amount, tr("Event amount"), signed ? -MAX_AMOUNT : 0, MAX_AMOUNT, tr("whole dollars"));
       if (amount.error) errors[prefix + ".amount"] = amount.error;
       events.push({ type: item.type, age: age.value, amount: amount.value });
     });
@@ -147,10 +151,10 @@
       var change = info.direction * ordered[i].event.amount;
       if (info.target === "housing_debt") {
         housing += change;
-        if (housing < 0) { errors["events." + ordered[i].index + ".amount"] = "This pay-down is larger than the housing debt at that age."; return; }
+        if (housing < 0) { errors["events." + ordered[i].index + ".amount"] = tr("This pay-down is larger than the housing debt at that age."); return; }
       } else {
         support += change;
-        if (support < 0) { errors["events." + ordered[i].index + ".amount"] = "This would take support below zero."; return; }
+        if (support < 0) { errors["events." + ordered[i].index + ".amount"] = tr("This would take support below zero."); return; }
       }
     }
   }
@@ -198,7 +202,7 @@
       var active = planActive(p, evaluationAge);
       contributions.push({
         kind: "plan", plan_id: p.id, label: p.name, active: active, ends_at_age: p.ends_at_age === undefined ? null : p.ends_at_age,
-        input_label: "Death cover", input_effect: active ? p.death_cover : 0, gap_effect: active ? -p.death_cover : 0
+        input_label: tr("Death cover"), input_effect: active ? p.death_cover : 0, gap_effect: active ? -p.death_cover : 0
       });
     });
 

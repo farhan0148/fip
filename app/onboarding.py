@@ -5,6 +5,7 @@ from flask import Blueprint, abort, current_app, g, redirect, render_template, r
 
 from . import discovery, services
 from .extensions import db
+from .i18n import _
 from .questions import OTHER_KEY, OTHER_LABEL, OTHER_MAX_LENGTH, QUESTION_COUNT, get_question, validate_answer
 from .security import check_csrf, login_required
 
@@ -40,9 +41,9 @@ def _minutes_left(number):
     # Roughly 15 seconds per question.
     remaining = QUESTION_COUNT - number + 1
     if remaining <= 2:
-        return "Less than a minute left"
+        return _("Less than a minute left")
     minutes = ceil(remaining * 15 / 60)
-    return "About 1 minute left" if minutes == 1 else f"About {minutes} minutes left"
+    return _("About 1 minute left") if minutes == 1 else _("About {n} minutes left", n=minutes)
 
 
 @bp.route("/question/<int:number>", methods=["GET", "POST"])
@@ -112,7 +113,7 @@ def question(number):
         other_label=OTHER_LABEL,
         other_max=OTHER_MAX_LENGTH,
         total=QUESTION_COUNT,
-        page_title=f"Question {number} of {QUESTION_COUNT}",
+        page_title=_("Question {n} of {total}", n=number, total=QUESTION_COUNT),
     ), (400 if error else 200)
 
 

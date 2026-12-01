@@ -3,3 +3,6 @@
 <a class="back-link" href="{{ url_for('meetings.fc_index') }}">&larr; Meetings</a>
 {% include "meetings/_room.html" %}
 {% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/meeting-room.js') }}" defer></script>
+{% endblock %}

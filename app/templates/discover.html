@@ -1,27 +1,27 @@
 {% extends "base.html" %}
 {% block content %}
 <div class="container-wide discover" id="discover" data-csrf="{{ csrf_token() }}" data-turn-url="{{ url_for('discovery.turn') }}">
-  <h1 class="page-title">Your coverage</h1>
-  <p class="page-sub">Tell me what you have today. The map next to the chat updates with every answer, so you can see where you are well covered and where the gaps are. Everything here is an estimate to confirm with your Financial Consultant (FC).</p>
+  <h1 class="page-title">{{ _("Your coverage") }}</h1>
+  <p class="page-sub">{{ _("Tell me what you have today. The map next to the chat updates with every answer, so you can see where you are well covered and where the gaps are. Everything here is an estimate to confirm with your Financial Consultant (FC).") }}</p>
   <script type="application/json" id="discover-state">{{ state | tojson }}</script>
-  <noscript><p class="form-error">The coverage chat needs JavaScript. You can still use the questionnaire at <a href="{{ url_for('onboarding.resume') }}">this link</a> if DISCOVERY_CHAT is switched off.</p></noscript>
+  <noscript><p class="form-error">{{ _("The coverage chat needs JavaScript. You can still use the questionnaire at this link if DISCOVERY_CHAT is switched off:") }} <a href="{{ url_for('onboarding.resume') }}">{{ _("questionnaire") }}</a></p></noscript>
   <div class="discover-grid">
     <section class="card chat-card" aria-labelledby="chat-title">
-      <h2 class="card-title" id="chat-title">Chat</h2>
+      <h2 class="card-title" id="chat-title">{{ _("Chat") }}</h2>
       <div id="chat-log" class="chat-log" role="log" aria-live="polite"></div>
       <div id="chat-input" class="chat-input"></div>
     </section>
     <div class="map-col">
       <section class="card" aria-labelledby="map-title">
-        <h2 class="card-title" id="map-title">Where you stand</h2>
+        <h2 class="card-title" id="map-title">{{ _("Where you stand") }}</h2>
         <div id="coverage-map" class="coverage-map"></div>
       </section>
       <section class="card" aria-labelledby="profile-title">
-        <h2 class="card-title" id="profile-title">What I know so far</h2>
+        <h2 class="card-title" id="profile-title">{{ _("What I know so far") }}</h2>
         <div id="profile-body"></div>
         <form method="post" action="{{ url_for('discovery.confirm') }}" id="confirm-form" class="actions" hidden>
           <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
-          <button type="submit" class="btn btn-primary" id="confirm-profile">{% if confirmed %}Back to my dashboard{% else %}Save and see my dashboard{% endif %}</button>
+          <button type="submit" class="btn btn-primary" id="confirm-profile">{% if confirmed %}{{ _("Back to my dashboard") }}{% else %}{{ _("Save and see my dashboard") }}{% endif %}</button>
         </form>
       </section>
     </div>

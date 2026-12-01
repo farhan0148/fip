@@ -709,7 +709,10 @@ def test_unknown_language_parameter_shows_english(user, fake_groq):
 # ---------- Read Aloud ----------
 
 def test_read_aloud_script_makes_no_network_requests():
-    script = (Path(__file__).resolve().parent.parent / "app/static/js/plan-readaloud.js").read_text(encoding="utf-8")
+    js = Path(__file__).resolve().parent.parent / "app/static/js"
+    for forbidden in ("fetch(", "XMLHttpRequest", "WebSocket", "EventSource", "sendBeacon", "import(", "http"):
+        assert forbidden not in (js / "i18n.js").read_text(encoding="utf-8"), forbidden
+    script = (js / "plan-readaloud.js").read_text(encoding="utf-8")
     for forbidden in ("fetch(", "XMLHttpRequest", "WebSocket", "EventSource", "sendBeacon", "navigator.", "import(", "http://", "https://", "<script"):
         assert forbidden not in script, forbidden
     assert "speechSynthesis" in script and "SpeechSynthesisUtterance" in script
@@ -734,7 +737,8 @@ def test_the_plan_page_keeps_the_strict_csp_and_has_no_inline_script_or_style(us
     assert "default-src 'self'" in policy and "unsafe-inline" not in policy and "unsafe-eval" not in policy
     page = response.get_data(as_text=True)
     assert not re.search(r"<script(?![^>]*\bsrc=)", page) and " style=" not in page
-    assert re.findall(r'<script src="([^"]+)"', page) == ["/static/js/plan-readaloud.js"]
+    # i18n.js only reads the page's own data-i18n attribute (tr() for the interface language)
+    assert re.findall(r'<script src="([^"]+)"', page) == ["/static/js/i18n.js", "/static/js/plan-readaloud.js"]
     assert "speechSynthesis" not in page                              # the server never speaks for the browser
 
 

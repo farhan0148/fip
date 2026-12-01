@@ -7,8 +7,9 @@ questionnaire answers, saved simulator scenarios and what is already shared with
 
 from flask import Blueprint, abort, current_app, g, redirect, render_template, request, session, url_for
 
-from . import sharing
+from . import i18n, sharing
 from .ai import plan_summary
+from .i18n import _
 from .extensions import db
 from .models import (
     SHARE_CATEGORIES, AskHistory, ComparisonFlag, DemoPurchase, FCAssignment, QuizAttempt, User, UserSetting,
@@ -18,7 +19,7 @@ from .security import check_csrf, login_required
 bp = Blueprint("settings", __name__, url_prefix="/settings")
 
 TEXT_SIZES = (("normal", "Normal"), ("large", "Large"), ("xlarge", "Extra large"))
-LANGUAGES = plan_summary.LANGUAGES
+LANGUAGES = i18n.LANGUAGES   # the whole interface, plan summaries, Ask AI and AI chat replies
 CODE_FAILURE_KEY = "referral:{}"
 
 
@@ -26,7 +27,13 @@ def prefs(user):
     """The user's preferences, defaults if none are saved."""
     row = UserSetting.query.filter_by(user_id=user.id).first()
     return {"text_size": row.text_size if row else "normal", "high_contrast": bool(row and row.high_contrast),
-            "read_aloud": bool(row and row.read_aloud), "summary_language": row.summary_language if row else "en"}
+            "read_aloud": bool(row and row.read_aloud), "language": language_of(user),
+            "summary_language": language_of(user)}
+
+
+def language_of(user):
+    """The user's saved interface language. User.language is the single source of truth."""
+    return user.language if user is not None and user.language in plan_summary.LANGUAGE_CODES else "en"
 
 
 def body_classes(user):
@@ -58,7 +65,7 @@ def index():
 def save():
     check_csrf()
     size = request.form.get("text_size")
-    language = request.form.get("summary_language")
+    language = request.form.get("language") or request.form.get("summary_language")
     if size not in dict(TEXT_SIZES) or language not in plan_summary.LANGUAGE_CODES:
         abort(400)
     row = UserSetting.query.filter_by(user_id=g.user.id).first()
@@ -68,7 +75,7 @@ def save():
     row.text_size = size
     row.high_contrast = request.form.get("high_contrast") == "on"
     row.read_aloud = request.form.get("read_aloud") == "on"
-    row.summary_language = language
+    row.summary_language = language   # kept in step with User.language for older readers
     g.user.language = language
     db.session.commit()
     return redirect(url_for("settings.index", saved=1))
@@ -106,25 +113,25 @@ def fc_pick():
     choice = request.form.get("choice")
     error, fc, method = None, None, None
     if choice == "random":
-        for _ in range(8):
+        for _attempt in range(8):
             candidate = sharing.pick_random_fc(g.user)
             if candidate is not None and candidate.id != current_id:
                 fc, method = candidate, "random"
                 break
-        error = None if fc else "No other FC is available to match right now. Try a referral code."
+        error = None if fc else _("No other FC is available to match right now. Try a referral code.")
     elif choice == "referral":
         limiter = current_app.extensions["referral_limiter"]
         key = CODE_FAILURE_KEY.format(g.user.id)
         blocked, retry_after = limiter.blocked(key)
         if blocked:
-            error = f"Too many tries. Wait about {retry_after} seconds and try again."
+            error = _("Too many tries. Wait about {seconds} seconds and try again.", seconds=retry_after)
         else:
             candidate = sharing.fc_by_referral_code(request.form.get("code"))
             if candidate is None:
                 limiter.record_failure(key)
-                error = "We could not find that referral code. Check it and try again."
+                error = _("We could not find that referral code. Check it and try again.")
             elif candidate.id == current_id:
-                error = "That is already your FC."
+                error = _("That is already your FC.")
             else:
                 fc, method = candidate, "referral"
     else:

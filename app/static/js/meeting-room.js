@@ -55,8 +55,8 @@
     };
     pc.onconnectionstatechange = function () {
       if (!pc) return;
-      setText("call-status", pc.connectionState === "connected" ? "Connected" :
-        pc.connectionState === "failed" ? "Connection failed. Reload this page to try again." : "Connecting\u2026");
+      setText("call-status", pc.connectionState === "connected" ? tr("Connected") :
+        pc.connectionState === "failed" ? tr("Connection failed. Reload this page to try again.") : tr("Connecting\u2026"));
     };
     return pc;
   }
@@ -129,10 +129,10 @@
   // ---------- UI ----------
   function render(state) {
     lastState = state;
-    var who = state.other_name || "the other person";
+    var who = state.other_name || tr("the other person");
     if (!ended) {
       if (!pc || pc.connectionState === "new" || pc.connectionState === "connecting") {
-        setText("call-status", state.other_present ? "Connecting\u2026" : "Waiting for " + who + " to join");
+        setText("call-status", state.other_present ? tr("Connecting\u2026") : tr("Waiting for {name} to join", {name: who}));
       }
     }
     var mine = role === "client" ? state.client_rec : state.fc_rec;
@@ -140,21 +140,21 @@
     myConsent = mine;
     var btn = $("consent-btn");
     if (btn) {
-      btn.textContent = mine ? "Withdraw recording consent" : "I agree to recording";
+      btn.textContent = mine ? tr("Withdraw recording consent") : tr("I agree to recording");
       btn.setAttribute("aria-pressed", mine ? "true" : "false");
       btn.disabled = ended;
     }
     var indicator = $("rec-indicator");
     if (indicator) indicator.hidden = !state.recording;
-    setText("rec-note", state.recording ? "Recording. Audio is captured in each browser while you both agree, and stops if either of you withdraws or the meeting ends. You can keep talking without it." :
-      mine ? "Waiting for " + who + " to agree before anything is recorded." :
-      theirs ? who + " has agreed to recording. Nothing is recorded until you agree too." :
-      "Not recording. Recording starts only if you both agree.");
+    setText("rec-note", state.recording ? tr("Recording. Audio is captured in each browser while you both agree, and stops if either of you withdraws or the meeting ends. You can keep talking without it.") :
+      mine ? tr("Waiting for {name} to agree before anything is recorded.", {name: who}) :
+      theirs ? tr("{name} has agreed to recording. Nothing is recorded until you agree too.", {name: who}) :
+      tr("Not recording. Recording starts only if you both agree."));
   }
   function finishEnded() {
     if (ended && !polling) return;
     ended = true; polling = false;
-    setText("call-status", "The meeting has ended.");
+    setText("call-status", tr("The meeting has ended."));
     var indicator = $("rec-indicator"); if (indicator) indicator.hidden = true;
     stopRecorder().then(function () {
       resetPc();
@@ -232,13 +232,13 @@
     local = stream;
     var lv = $("local-video"); if (lv) lv.srcObject = stream;
   }).catch(function () {
-    setText("call-status", "Camera or microphone is not available. Allow access in your browser and reload.");
+    setText("call-status", tr("Camera or microphone is not available. Allow access in your browser and reload."));
   }).then(function () {
     return post(cfg.urls.join, {});
   }).then(function (joined) {
     if (joined.error === "ended") { finishEnded(); return; }
     epoch = joined.epoch;
-    setText("call-status", "Waiting for the other person to join");
+    setText("call-status", tr("Waiting for the other person to join"));
     poll();
   });
 })();

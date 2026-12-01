@@ -365,13 +365,13 @@ def test_another_users_pass_does_not_count(user, app):
 
 def test_preferences_persist_across_reloads_and_logins(user, app):
     page = user.get("/settings").get_data(as_text=True)
-    assert 'id="text_size"' in page and "High contrast" in page and "Summary language" in page and "text-large" not in page
+    assert 'id="text_size"' in page and "High contrast" in page and ">Language<" in page and "text-large" not in page
     r = user.post("/settings", {"text_size": "large", "high_contrast": "on", "read_aloud": "on", "summary_language": "zh"})
     assert r.status_code == 302
     page = user.get("/settings?saved=1").get_data(as_text=True)
     assert 'class="text-large contrast-high"' in page.replace("  ", " ") or ("text-large" in page and "contrast-high" in page)
     assert 'value="large" selected' in page and 'id="high_contrast" checked' in page and 'value="zh" selected' in page
-    assert "Saved." in page
+    assert "已保存。" in page                                                 # the saved language is the interface language
     user.logout()
     user.login(email="wendy@example.com")
     again = user.get("/dashboard").get_data(as_text=True)
@@ -385,9 +385,9 @@ def test_preferences_persist_across_reloads_and_logins(user, app):
 def test_the_saved_summary_language_is_the_default_on_plan_and_ask_pages(user):
     user.post("/settings", {"text_size": "normal", "summary_language": "ms"})
     demo = plan()
-    assert "Translation not generated yet" in user.get(f"/plans/{demo.id}").get_data(as_text=True)
+    assert "Terjemahan belum dijana" in user.get(f"/plans/{demo.id}").get_data(as_text=True)   # note in Malay too
     assert 'value="ms" selected' in user.get("/ask").get_data(as_text=True)
-    assert "Translation not generated yet" not in user.get(f"/plans/{demo.id}?lang=en").get_data(as_text=True)
+    assert "Terjemahan belum dijana" not in user.get(f"/plans/{demo.id}?lang=en").get_data(as_text=True)
 
 
 def _assign(client_email, fc_email, categories):
@@ -455,8 +455,8 @@ def test_clear_my_data_resets_only_demo_state(user, app):
     _assign("wendy@example.com", "fc.daniel@example.com", ["profile_answers"])
     answers = QuestionnaireAnswer.query.filter_by(user_id=client.id).count()
 
-    page = user.get("/settings/clear").get_data(as_text=True)
-    assert "Clear my data?" in page and "Will be reset" in page and "Questionnaire answers" in page and "Cancel" in page
+    page = user.get("/settings/clear").get_data(as_text=True)                  # shown in the saved language (zh)
+    assert "清除我的数据？" in page and "将被重置" in page and "问卷回答" in page and "取消" in page
     assert DemoPurchase.query.count() == 1                                     # viewing the confirmation changes nothing
     r = user.post("/settings/clear")
     assert r.location.endswith("/settings?cleared=1")

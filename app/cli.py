@@ -49,6 +49,20 @@ def _unique_referral_code():
 
 
 def register_commands(app):
+    @app.cli.command("i18n-check")
+    def i18n_check_command():
+        """List interface strings with no translation (app/translations/strings.json). Exits 1 if any are missing."""
+        from . import i18n
+
+        i18n.load()
+        gaps = {code: i18n.missing(code) for code, _name in i18n.LANGUAGES if code != "en"}
+        for code, strings in gaps.items():
+            click.echo(f"{code}: {len(strings)} missing")
+            for text in strings:
+                click.echo(f"  {text}")
+        if any(gaps.values()):
+            raise SystemExit(1)
+
     @app.cli.command("import-catalogue")
     @click.option("--dir", "directory", type=click.Path(file_okay=False), default=None,
                   help="Folder with prudential-catalogue.json (default: data/prudential).")

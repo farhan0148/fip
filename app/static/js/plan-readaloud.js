@@ -24,18 +24,18 @@
   function refresh() {
     if (!synth || typeof window.SpeechSynthesisUtterance !== "function") {
       button.disabled = true;
-      status.textContent = "Read aloud is not supported in this browser.";
+      status.textContent = tr("Read aloud is not supported in this browser.");
       return;
     }
     var voice = voiceFor();
     button.disabled = !voice && !speaking;
-    status.textContent = voice || speaking ? "" : "No voice for this language is installed on your device.";
+    status.textContent = voice || speaking ? "" : tr("No voice for this language is installed on your device.");
   }
 
   function stop() {
     synth.cancel();
     speaking = false;
-    button.textContent = "Read aloud";
+    button.textContent = tr("Read aloud");
     refresh();
   }
 
@@ -48,9 +48,9 @@
     var utterance = new window.SpeechSynthesisUtterance(parts.join(" "));
     utterance.voice = voice;
     utterance.lang = voice.lang;
-    utterance.onend = utterance.onerror = function () { speaking = false; button.textContent = "Read aloud"; refresh(); };
+    utterance.onend = utterance.onerror = function () { speaking = false; button.textContent = tr("Read aloud"); refresh(); };
     speaking = true;
-    button.textContent = "Stop";
+    button.textContent = tr("Stop");
     synth.speak(utterance);
   });
 

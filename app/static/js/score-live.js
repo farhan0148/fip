@@ -21,7 +21,7 @@
     if (!ev.result) {
       box.dataset.state = "setup";
       set("score-today", "\u2014");
-      set("score-today-note", "Fill in every field to see your estimate.");
+      set("score-today-note", tr("Fill in every field to see your estimate."));
       set("score-whatif", "\u2014");
       set("score-whatif-note", "");
       return;
@@ -32,17 +32,17 @@
     box.dataset.state = today === null ? "no_need" : "score";
     set("score-today", today === null ? "\u2014" : today + " / 100");
     set("score-today-note", today === null
-      ? "Your estimated need is zero, so no percentage is shown."
-      : "Existing death cover " + money(f.existing_cover) + " of an estimated need of " + money(r.need_today) +
-        ". Gap " + (r.gap_today > 0 ? money(r.gap_today) : "none") + ".");
+      ? tr("Your estimated need is zero, so no percentage is shown.")
+      : tr("Existing death cover {cover} of an estimated need of {need}. Gap {gap}.",
+          {cover: money(f.existing_cover), need: money(r.need_today), gap: r.gap_today > 0 ? money(r.gap_today) : tr("none")}));
     var hypothetical = state_has_changes(ev);
     set("score-whatif", after === null ? "\u2014" : after + " / 100");
     set("score-whatif-note", !hypothetical
-      ? "Add a life event or a plan to see a what-if score."
+      ? tr("Add a life event or a plan to see a what-if score.")
       : (after === null
-          ? "After your events the estimated need is zero, so no percentage is shown."
-          : "After life events and added plans (age " + r.evaluation_age + "). Gap " +
-            (r.final_gap > 0 ? money(r.final_gap) : "none") + "."));
+          ? tr("After your events the estimated need is zero, so no percentage is shown.")
+          : tr("After life events and added plans (age {age}). Gap {gap}.",
+              {age: r.evaluation_age, gap: r.final_gap > 0 ? money(r.final_gap) : tr("none")})));
   }
   function state_has_changes(ev) {
     return ev.clean.events.length > 0 || ev.clean.plans.length > 0;

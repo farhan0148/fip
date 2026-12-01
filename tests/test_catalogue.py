@@ -156,7 +156,7 @@ def test_premium_is_never_a_number_for_catalogue_plans(user):
 def test_premium_link_goes_to_the_rate_tables_document_when_the_plan_has_one(user):
     page = user.get("/plans/prushield-premier").get_data(as_text=True)
     rates = next(d for d in CATALOGUE["documents"] if d["id"] == "prushield-pruextra-premium-tables")
-    assert f'<a href="{rates["url"]}" target="_blank" rel="noopener noreferrer">Prudential\'s official rate tables</a>' in page
+    assert f'<a href="{rates["url"]}" target="_blank" rel="noopener noreferrer">Prudential&#39;s official rate tables</a>' in page
     other = user.get("/plans/pruactive-term").get_data(as_text=True)
     assert rates["url"] not in other
 

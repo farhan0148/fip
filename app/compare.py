@@ -5,10 +5,11 @@ from .ai import comparison_ai
 from .extensions import db
 from .models import ComparisonCell, ComparisonFlag, Policy, PolicyClause
 from .security import check_csrf, onboarding_complete_required
+from .i18n import _
 
 bp = Blueprint("compare", __name__)
 
-ROW_KEYS = {key for key, _ in comparison.ROWS}
+ROW_KEYS = {key for key, _label in comparison.ROWS}
 
 
 def _compare_url(a, b, anchor=None):
@@ -184,5 +185,5 @@ def citation(clause_id):
         cited_url=url_for("compare.citation", clause_id=clause.id, **nav),
         back_url=url_for("plans.detail", plan_id=plan_id) if plan_id else _compare_url(a, b),
         back_label="Back to plan" if plan_id else "Back to comparison",
-        page_title=f"Source · page {view_page}",
+        page_title=_("Source · page {page}", page=view_page),
     )

@@ -146,6 +146,13 @@ def _related(policy):
     return None, []
 
 
+def _summary_language():
+    """The saved language (Settings) is the default. A language tab (?lang=) changes only this view."""
+    from .settings_routes import language_of
+    language = request.args.get("lang") or language_of(g.user)
+    return language if language in plan_summary.LANGUAGE_CODES else "en"
+
+
 @bp.get("/<slug>")
 @onboarding_complete_required
 def detail_slug(slug):
@@ -155,9 +162,7 @@ def detail_slug(slug):
     contract = catalogue.contract_view(policy)
     related_title, related = _related(policy)
 
-    language = request.args.get("lang", "en")
-    if language not in plan_summary.LANGUAGE_CODES:
-        language = "en"
+    language = _summary_language()
     summary = None
     if contract["verified"] and not catalogue.is_closed(policy):  # closed plans are not summarised
         raw = (plan_summary.summary_for(policy, language, g.user.id) if current_app.config.get("AI_GENERATE_ON_VIEW")
@@ -264,10 +269,8 @@ def detail(plan_id):
     if policy is None:
         abort(404)
 
-    from .settings_routes import prefs   # the saved summary language is the default; a language tab overrides it
-    language = request.args.get("lang") or prefs(g.user)["summary_language"]
-    if language not in plan_summary.LANGUAGE_CODES:
-        language = "en"
+    from .settings_routes import prefs
+    language = _summary_language()
     # Week 7: a page view never calls the provider. The "Generate AI summary" button does (ask_routes).
     raw = (plan_summary.summary_for(policy, language, g.user.id) if current_app.config.get("AI_GENERATE_ON_VIEW")
            else plan_summary.peek_summary(policy, language))
@@ -290,7 +293,7 @@ def detail(plan_id):
         fit_rows=plan_match.compatibility_rows(g.user, policy, hospital.state if hospital else None),
         simple=_simple_comparison(policies, policy),
         compare_url=_compare_url(policies, policy),
-        message=SUMMARY_MESSAGES.get(request.args.get("msg")),
+        message=SUMMARY_MESSAGES.get(request.args.get("msg")),   # translated in the template
         read_aloud_default=prefs(g.user)["read_aloud"],
         compare_label="Compare PRUShield plans" if catalogue.prudential_enabled() else "Compare",
         page_title=policy.name,

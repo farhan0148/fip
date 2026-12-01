@@ -9,6 +9,7 @@ import re
 
 from . import coverage_map as cm, services
 from .extensions import db
+from .i18n import _
 from .models import DiscoveryChat
 from .questions import QUESTIONS
 
@@ -75,7 +76,7 @@ def applies(field, f):
 
 
 def candidates(user):
-    f, _ = facts(user)
+    f, _unsure = facts(user)
     recorded = set(services.answers_by_question(user))
     return [x for x in ORDER if x not in recorded and applies(x, f)]
 
@@ -108,8 +109,8 @@ def add_turns(row, *turns):
 
 def question_payload(field, text=None):
     q = cm.get_field(field)
-    return {"field": field, "kind": "choice", "text": text or CHAT[field],
-            "chips": [{"value": o.key, "label": o.label} for o in q.options], "label": q.review_label}
+    return {"field": field, "kind": "choice", "text": text or _(CHAT[field]),
+            "chips": [{"value": o.key, "label": _(o.label)} for o in q.options], "label": _(q.review_label)}
 
 
 def advance(user, row, preferred=None, ack=None):
@@ -117,10 +118,10 @@ def advance(user, row, preferred=None, ack=None):
     editing = bool((row.current or {}).get("edit"))
     cands = candidates(user)
     if editing or not cands:
-        _finish(user, row, "Updated. Your map has changed." if editing else None)
+        _finish(user, row, _("Updated. Your map has changed.") if editing else None)
         return
     field = preferred if preferred in cands else cands[0]
-    ack = ack or ACKS[(len(row.turns or []) // 2) % len(ACKS)]
+    ack = ack or _(ACKS[(len(row.turns or []) // 2) % len(ACKS)])
     payload = question_payload(field)
     row.current, row.finished = payload, False
     add_turns(row, {"who": "ai", "text": f"{ack} {payload['text']}"})
@@ -135,15 +136,15 @@ def _finish(user, row, text=None):
             services.save_skip(user, q)
     row.finished, row.pending = True, None
     row.current = {"kind": "done"}
-    add_turns(row, {"who": "ai", "text": text or "That is what I needed. Your coverage map is on the right. Tap Change on anything to update it, and the map updates with you."})
+    add_turns(row, {"who": "ai", "text": text or _("That is what I needed. Your coverage map is on the right. Tap Change on anything to update it, and the map updates with you.")})
     db.session.commit()
 
 
 def start(user):
     row = state_row(user)
     if not row.turns:
-        name = (user.full_name or "").split(" ")[0] or "there"
-        add_turns(row, {"who": "ai", "text": f"Hi {name}. I'll ask a few quick things about the cover you have today, so we can show where you are well covered and where there are gaps. Tap an answer or type it your own way."})
+        name = (user.full_name or "").split(" ")[0] or _("there")
+        add_turns(row, {"who": "ai", "text": _("Hi {name}. I'll ask a few quick things about the cover you have today, so we can show where you are well covered and where there are gaps. Tap an answer or type it your own way.", name=name)})
         cands = candidates(user)
         if cands:
             payload = question_payload(cands[0])
@@ -156,7 +157,7 @@ def start(user):
 
 
 def begin_edit(user, row, field):
-    payload = question_payload(field, "Let's update this. " + CHAT[field])
+    payload = question_payload(field, _("Let's update this.") + " " + _(CHAT[field]))
     payload["edit"] = True
     row.current, row.finished, row.pending = payload, False, None
     add_turns(row, {"who": "ai", "text": payload["text"]})
@@ -166,15 +167,15 @@ def begin_edit(user, row, field):
 def pending_text(updates, ack=None):
     parts = []
     for u in updates:
-        value = "Not sure" if u["value"] == UNSURE else cm.option_label(u["field"], u["value"])
-        parts.append(f"{_label(u['field'])}: {value}")
+        value = _("Not sure") if u["value"] == UNSURE else _(cm.option_label(u["field"], u["value"]))
+        parts.append(f"{_(_label(u['field']))}: {value}")
     lead = (ack + " ") if ack else ""
-    return f"{lead}I understood: " + "; ".join(parts) + ". Is that right?"
+    return lead + _("I understood: {answers}. Is that right?", answers="; ".join(parts))
 
 
 def confirm_payload(updates, ack=None):
     return {"kind": "confirm", "text": pending_text(updates, ack),
-            "chips": [{"value": "yes", "label": "Yes, that's right"}, {"value": "no", "label": "No"}]}
+            "chips": [{"value": "yes", "label": _("Yes, that's right")}, {"value": "no", "label": _("No")}]}
 
 
 # ---------- what the screen shows ----------
@@ -182,15 +183,15 @@ def confirm_payload(updates, ack=None):
 def profile_view(user):
     answers = services.answers_by_question(user)
     f, unsure = cm.facts_from_answers(answers)
-    confirmed = [{"field": x, "label": _label(x), "value": cm.option_label(x, f[x])} for x in ORDER if x in f]
-    unknown = [{"field": x, "label": _label(x)} for x in ORDER if x in unsure]
+    confirmed = [{"field": x, "label": _(_label(x)), "value": _(cm.option_label(x, f[x]))} for x in ORDER if x in f]
+    unknown = [{"field": x, "label": _(_label(x))} for x in ORDER if x in unsure]
     return {"confirmed": confirmed, "unknown": unknown, "left": len(candidates(user))}
 
 
 def snapshot(user):
     row = state_row(user)
     answers = services.answers_by_question(user)
-    pending = [{"label": _label(u["field"]), "value": "Not sure" if u["value"] == UNSURE else cm.option_label(u["field"], u["value"])}
+    pending = [{"label": _(_label(u["field"])), "value": _("Not sure") if u["value"] == UNSURE else _(cm.option_label(u["field"], u["value"]))}
                for u in (row.pending or {}).get("updates", [])]
     profile = profile_view(user)
     profile["estimates"] = pending
@@ -257,7 +258,7 @@ def local_interpret(field, text):
         n = parse_number(t)
         if n is not None and 40 <= n <= 80:
             return [{"field": "q6", "value": "before_60" if n < 60 else ("at_60" if n < 65 else "at_65")}]
-    if UNSURE_RE.search(t) and not any(re.search(p, t) for _, p in KEYWORDS.get(field, [])):
+    if UNSURE_RE.search(t) and not any(re.search(p, t) for _key, p in KEYWORDS.get(field, [])):
         return [{"field": field, "value": UNSURE}]
     if field in NONE_KEY and NONE_RE.search(t) and not re.search(r"not enough|no idea", t):
         return [{"field": field, "value": NONE_KEY[field]}]

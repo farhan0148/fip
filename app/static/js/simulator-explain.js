@@ -1,4 +1,4 @@
-// "Explain this change": asks the server for a plain-language explanation of the calculated
+// tr("Explain this change"): asks the server for a plain-language explanation of the calculated
 // changes. It runs only when the button is pressed (never while typing), needs valid
 // inputs, and never alters the calculator or the rule-based "What changed, and why" panel.
 (function () {
@@ -16,11 +16,11 @@
   var ticket = 0;       // lets a late reply be ignored if the inputs changed meanwhile
 
   var REASONS = {
-    not_configured: "The AI service is not set up on this server, so this is the standard explanation.",
-    timeout: "The AI service took too long, so this is the standard explanation.",
-    error: "The AI service could not be reached, so this is the standard explanation.",
-    empty: "The AI service returned nothing, so this is the standard explanation.",
-    invalid_output: "The AI reply did not match the calculated figures, so it was not used. This is the standard explanation.",
+    not_configured: tr("The AI service is not set up on this server, so this is the standard explanation."),
+    timeout: tr("The AI service took too long, so this is the standard explanation."),
+    error: tr("The AI service could not be reached, so this is the standard explanation."),
+    empty: tr("The AI service returned nothing, so this is the standard explanation."),
+    invalid_output: tr("The AI reply did not match the calculated figures, so it was not used. This is the standard explanation."),
     no_changes: ""
   };
 
@@ -61,9 +61,9 @@
     var snapshot = JSON.stringify(payload);
     var mine = ++ticket;
     busy = true;
-    button.textContent = "Explaining\u2026";
+    button.textContent = tr("Explaining\u2026");
     resultBox.hidden = true;
-    statusLine.textContent = "Writing an explanation of the calculated changes\u2026";
+    statusLine.textContent = tr("Writing an explanation of the calculated changes\u2026");
     refresh();
 
     fetch(root.dataset.explainUrl, {
@@ -77,28 +77,28 @@
     }).then(function (res) {
       if (mine !== ticket) return;  // a newer request or edit superseded this one
       if (JSON.stringify(window.SimulatorUI.payload()) !== snapshot) {
-        statusLine.textContent = "Your figures changed while the explanation was loading. Press the button again.";
+        statusLine.textContent = tr("Your figures changed while the explanation was loading. Press the button again.");
       } else if (res.body && res.body.ok) {
         render(res.body);
         asked = snapshot;
         statusLine.textContent = "";
       } else if (res.status === 429) {
         var wait = res.body && res.body.retry_after ? res.body.retry_after : 30;
-        statusLine.textContent = "That is a lot of explanations in a row. Try again in about " + wait + " seconds.";
+        statusLine.textContent = tr("That is a lot of explanations in a row. Try again in about {n} seconds.", {n: wait});
       } else if (res.status === 401 || res.status === 403) {
-        statusLine.textContent = "Please log in again to use this.";
+        statusLine.textContent = tr("Please log in again to use this.");
       } else if (res.status === 400 && res.body && res.body.error === "invalid_input") {
-        statusLine.textContent = "Fix the marked fields first.";
+        statusLine.textContent = tr("Fix the marked fields first.");
       } else {
-        statusLine.textContent = "Could not get an explanation. Reload the page and try again.";
+        statusLine.textContent = tr("Could not get an explanation. Reload the page and try again.");
       }
     }).catch(function () {
       if (mine !== ticket) return;
-      statusLine.textContent = "Could not reach the server. Check your connection and try again.";
+      statusLine.textContent = tr("Could not reach the server. Check your connection and try again.");
     }).then(function () {
       if (mine !== ticket) return;
       busy = false;
-      button.textContent = "Explain this change";
+      button.textContent = tr("Explain this change");
       refresh();
     });
   });

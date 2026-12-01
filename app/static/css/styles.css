@@ -565,3 +565,11 @@ body.contrast-high a { text-decoration: underline; }
 .cmap-svg .radar-label { font-size: 13px; }
 
 .dash-grid.dash-grid-single { grid-template-columns: 1fr; }
+
+/* Interface language (Settings). Inter only covers Latin letters, so Chinese and Tamil use system fonts that have
+   those scripts. Latin text (plan names, amounts) keeps Inter, because it comes first. */
+html:lang(zh-Hans) { --font: "Inter", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC", system-ui, sans-serif; }
+html:lang(ta) { --font: "Inter", "Nirmala UI", "Tamil Sangam MN", "Noto Sans Tamil", "Latha", system-ui, sans-serif; }
+html:lang(ta) body { line-height: 1.65; }
+[lang="zh"] { font-family: "Inter", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC", system-ui, sans-serif; }
+[lang="ta"] { font-family: "Inter", "Nirmala UI", "Tamil Sangam MN", "Noto Sans Tamil", "Latha", system-ui, sans-serif; }

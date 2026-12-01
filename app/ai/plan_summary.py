@@ -37,14 +37,15 @@ from ..extensions import db
 from .. import retrieval
 from ..models import ComparisonCell, PlanSummary, PolicyClause
 from . import client
+from ..i18n import N_
 from .explain import _ADVICE, InvalidOutput, debug_enabled
 
 log = logging.getLogger("app.ai")
 
-AI_LABEL = "AI-generated summary, checked against the policy wording"
-STANDARD_LABEL = "Standard summary"
-TRANSLATION_LABEL = "AI translation. Confirm details with your FC."
-TRANSLATION_UNAVAILABLE = "Translation unavailable, showing English"
+AI_LABEL = N_("AI-generated summary, checked against the policy wording")
+STANDARD_LABEL = N_("Standard summary")
+TRANSLATION_LABEL = N_("AI translation. Confirm details with your FC.")
+TRANSLATION_UNAVAILABLE = N_("Translation unavailable, showing English")
 
 LANGUAGES = (("en", "EN"), ("zh", "中文"), ("ms", "BM"), ("ta", "தமிழ்"))
 LANGUAGE_CODES = tuple(code for code, _ in LANGUAGES)
@@ -429,7 +430,7 @@ def _peek_result(policy, language, english):
             result.update(language=language, source="ai", label=TRANSLATION_LABEL, statements=list(row.statements),
                           generated=True)
         else:
-            result.update(note="Translation not generated yet, showing English", generated=False)
+            result.update(note=N_("Translation not generated yet, showing English"), generated=False)
     return result
 
 
@@ -471,7 +472,7 @@ def summary_for(policy, language, user_id=None):
 # Same rules as above, with contract paragraphs in place of demo clauses. The model gets the plan name and
 # the retrieved in-scope paragraphs (retrieval.py) and nothing else: no client data, no premium.
 
-NO_CONTRACT_LABEL = "Contract wording not verified"
+NO_CONTRACT_LABEL = N_("Contract wording not verified")
 PARAGRAPH_CHARS_SENT = 400  # text of each paragraph shown to the model (validation uses the full text)
 
 CONTRACT_SYSTEM = (

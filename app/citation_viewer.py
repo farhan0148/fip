@@ -14,6 +14,7 @@ from . import catalogue, catalogue_import, contracts
 from .extensions import db
 from .models import Paragraph, Policy
 from .security import onboarding_complete_required
+from .i18n import _
 
 bp = Blueprint("citations", __name__)
 
@@ -54,8 +55,8 @@ def _load(paragraph_id):
         path = contracts.verified_pdf_path(version.document, version, _source_dir())
     except contracts.IngestError as error:
         return paragraph, None, _error(
-            "Source cannot be shown",
-            f"{error} For safety this page is not shown. Open the official source PDF instead.",
+            _("Source cannot be shown"),
+            _(str(error)) + " " + _("For safety this page is not shown. Open the official source PDF instead."),
             409,
         )
     return paragraph, path, None
@@ -81,9 +82,9 @@ def view(paragraph_id):
         abort(404)
     if plan is not None and plan.slug not in paragraph.scope:
         return _error(
-            "This wording is for a different plan",
-            f"This passage applies to {', '.join(_plan_names(paragraph.scope))}. "
-            f"It does not apply to {plan.name}, so it is not shown for that plan.",
+            _("This wording is for a different plan"),
+            _("This passage applies to {plans}. It does not apply to {plan}, so it is not shown for that plan.",
+              plans=", ".join(_plan_names(paragraph.scope)), plan=plan.name),
             409,
         )
 
@@ -117,8 +118,8 @@ def view(paragraph_id):
         cited_url=link(paragraph.page),
         source_url=(f"{document.url}#page={view_page}" if document.url else None),
         back_url=url_for("plans.detail_slug", slug=plan.slug) if plan else url_for("plans.index"),
-        back_label=f"Back to {plan.name}" if plan else "Back to plans",
-        page_title=f"Source, page {view_page}",
+        back_label=_("Back to {plan}", plan=plan.name) if plan else _("Back to plans"),
+        page_title=_("Source, page {page}", page=view_page),
     )
 
 

@@ -10,6 +10,7 @@ from flask import Blueprint, abort, g, redirect, render_template, request, url_f
 from .catalogue import legacy_demo_policies
 from .comparison import ROWS
 from .extensions import db
+from .i18n import _
 from .models import ComparisonCell, DemoPurchase, QuizAttempt
 from .security import check_csrf, onboarding_complete_required
 
@@ -58,7 +59,7 @@ def build_questions(policy):
         shift = len(questions) % 3          # so the right answer is not always first
         keys = keys[-shift:] + keys[:-shift] if shift else keys
         questions.append({
-            "text": f"{scenario} does {policy.name} cover that?",
+            "text": _("{situation} does {plan} cover that?", situation=_(scenario), plan=policy.name),
             "options": [ANSWERS[k] for k in keys],
             "correct": keys.index(cell.state),
             "finding": cell.finding,
@@ -90,7 +91,7 @@ def passed_attempt(policy):
 def proceed(plan_id):
     policy = _plan(plan_id)
     return render_template("buy/proceed.html", policy=policy, ready=len(build_questions(policy)) == QUESTIONS,
-                           page_title=f"Proceed with {policy.name}")
+                           page_title=_("Proceed with {plan}", plan=policy.name))
 
 
 @bp.post("/<int:plan_id>/quiz/start")

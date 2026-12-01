@@ -11,7 +11,8 @@ from .ai import client as ai_client
 from .ai import plan_summary, transcribe
 from .catalogue import legacy_demo_policies
 from .extensions import db
-from .models import AskHistory, Policy, UserSetting
+from .i18n import _
+from .models import AskHistory, Policy
 from .plans import _summary_view
 from .security import check_csrf, onboarding_complete_required
 
@@ -34,8 +35,8 @@ SUMMARY_MESSAGES = {
 
 
 def default_language(user):
-    setting = UserSetting.query.filter_by(user_id=user.id).first()
-    return setting.summary_language if setting else "en"
+    from .settings_routes import language_of
+    return language_of(user)
 
 
 def _plans():
@@ -103,7 +104,8 @@ def submit():
         abort(400)
     if not ai_ask.MIN_QUESTION_CHARS <= len(question) <= ai_ask.MAX_QUESTION_CHARS:
         return _page(policy=policy, question=question,
-                     error=f"Type a question of {ai_ask.MIN_QUESTION_CHARS} to {ai_ask.MAX_QUESTION_CHARS} characters."), 400
+                     error=_("Type a question of {min} to {max} characters.", min=ai_ask.MIN_QUESTION_CHARS,
+                             max=ai_ask.MAX_QUESTION_CHARS)), 400
     answer = ai_ask.ask(policy, question, language, g.user.id)
     _history("question", policy, question, language, "fallback" if answer["status"] == "fallback" else (
         "cached" if answer.get("cached") else "ai"))
@@ -113,7 +115,7 @@ def submit():
         "kind": "question", "status": answer["status"], "view": view, "reason": answer["reason"],
         "relevant": [{"clause": c, "url": url_for("compare.citation", clause_id=c.id, plan=policy.id)}
                      for c in answer["clauses"]],
-        "insufficient": ai_ask.INSUFFICIENT, "cited": cited})
+        "insufficient": _(ai_ask.INSUFFICIENT), "cited": cited})
 
 
 MAX_QUESTION_AUDIO = 5 * 1024 * 1024
@@ -159,4 +161,4 @@ def generate_summary(plan_id):
     summary = plan_summary.summary_for(policy, language, g.user.id)
     shown = "ai" if (summary["source"] == "ai") else "fallback"
     _history("summary", policy, None, language, shown)
-    return redirect(url_for("plans.detail", plan_id=plan_id, lang=language if language != "en" else None, msg=shown))
+    return redirect(url_for("plans.detail", plan_id=plan_id, lang=language, msg=shown))
