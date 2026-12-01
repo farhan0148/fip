@@ -79,8 +79,8 @@ def test_plan_summary_defaults_to_the_saved_language_and_a_tab_overrides_it(clie
     english_tab = client_user.get(f"/plans/{plan.id}?lang=en").get_data(as_text=True)
     assert re.search(r'class="lang-tab is-active"[^>]*>EN', english_tab)
     assert "திட்டச் சுருக்கம்" in english_tab                         # the interface stays in the saved language
-    # every tab links with an explicit language, so English stays reachable
-    assert f'/plans/{plan.id}?lang=en' in page
+    # the English tab is a POST form that generates on toggle, so English stays reachable
+    assert re.search(r'<button type="submit" class="lang-tab" lang="en">EN</button>', page)
     assert 'value="ta" selected' in client_user.get("/ask").get_data(as_text=True)
 
 

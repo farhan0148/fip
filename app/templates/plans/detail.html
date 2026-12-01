@@ -38,12 +38,20 @@
     <section class="card summary-card-plan" aria-labelledby="summary-title">
       <div class="summary-top">
         <h2 class="card-title" id="summary-title">{{ _("Plan summary") }}</h2>
-        <nav class="lang-tabs" aria-label="{{ _('Summary language') }}">
+        <nav class="lang-tabs" aria-label="{{ _('Summary language') }}" data-busy-label="{{ _('Generating…') }}">
           {% for code, name in languages %}
-            <a href="{{ url_for('plans.detail', plan_id=policy.id, lang=code) }}" lang="{{ code }}"
-               class="lang-tab{% if code == language %} is-active{% endif %}"{% if code == language %} aria-current="true"{% endif %}>{{ name }}</a>
+            {% if code == language %}
+            <span class="lang-tab is-active" lang="{{ code }}" aria-current="true">{{ name }}</span>
+            {% else %}
+            <form method="post" action="{{ url_for('ask.generate_summary', plan_id=policy.id) }}" class="lang-tab-form">
+              <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+              <input type="hidden" name="lang" value="{{ code }}">
+              <button type="submit" class="lang-tab" lang="{{ code }}">{{ name }}</button>
+            </form>
+            {% endif %}
           {% endfor %}
         </nav>
+        <span class="small muted" id="lang-tab-status" role="status"></span>
       </div>
 
       <p><span class="chip {{ 'chip-info' if summary.source == 'ai' else 'chip-muted' }}" id="summary-label">{{ _(summary.label) }}</span></p>
@@ -54,11 +62,11 @@
 
       {% if message %}<p class="notice" role="status" id="summary-message">{{ _(message) }}</p>{% endif %}
       {% if not summary.generated %}
-      <form method="post" action="{{ url_for('ask.generate_summary', plan_id=policy.id) }}" class="generate-form">
+      <form method="post" action="{{ url_for('ask.generate_summary', plan_id=policy.id) }}" class="generate-form" id="summary-generate">
         <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
         <input type="hidden" name="lang" value="{{ language }}">
         <button type="submit" class="btn btn-secondary" id="generate-summary">{% if language != 'en' %}{{ _("Generate AI summary in {language}", language=languages | selectattr(0, 'equalto', language) | map(attribute=1) | first) }}{% else %}{{ _("Generate AI summary") }}{% endif %}</button>
-        <span class="small muted">{{ _("Uses the AI once. Opening this page never does.") }}</span>
+        <span class="small muted">{{ _("Uses the AI once. Switching language tabs does the same.") }}</span>
       </form>
       {% endif %}
       {% if summary.statements %}
@@ -150,4 +158,5 @@
 {% endblock %}
 {% block scripts %}
 <script src="{{ url_for('static', filename='js/plan-readaloud.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/plan-lang-tabs.js') }}" defer></script>
 {% endblock %}

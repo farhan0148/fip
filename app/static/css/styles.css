@@ -425,6 +425,10 @@ code { font-size: 0.9em; background: var(--accent-soft); padding: 1px 6px; borde
 .lang-tabs { display: flex; gap: 4px; background: var(--bg); padding: 3px; border-radius: 10px; }
 .lang-tab { padding: 5px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; text-decoration: none; color: var(--muted-text); }
 .lang-tab.is-active { background: var(--accent); color: #fff; }
+.lang-tab-form { display: contents; }
+button.lang-tab { border: 0; background: transparent; font-family: inherit; line-height: inherit; cursor: pointer; }
+button.lang-tab:hover { background: var(--bg-elevated, rgba(0, 0, 0, 0.05)); }
+button.lang-tab:disabled { cursor: progress; opacity: 0.6; }
 .plan-summary-text { margin-top: 10px; display: grid; gap: 10px; font-size: 14px; }
 .stmt { margin: 0; }
 .cite a { font-size: 11px; font-weight: 600; margin-left: 2px; }

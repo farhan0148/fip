@@ -4469,6 +4469,16 @@
   "ms": "Menggunakan AI sekali. Membuka halaman ini tidak pernah menggunakannya.",
   "ta": "AI-ஐ ஒருமுறை பயன்படுத்தும். இந்தப் பக்கத்தைத் திறப்பது ஒருபோதும் பயன்படுத்தாது."
  },
+ "Uses the AI once. Switching language tabs does the same.": {
+  "zh": "只调用 AI 一次。切换语言标签也一样。",
+  "ms": "Menggunakan AI sekali. Menukar tab bahasa berbuat sama.",
+  "ta": "AI-ஐ ஒருமுறை பயன்படுத்தும். மொழித் தாவல்களை மாற்றுவதும் அவ்வாறே செய்யும்."
+ },
+ "Generating…": {
+  "zh": "正在生成…",
+  "ms": "Menjana…",
+  "ta": "உருவாக்குகிறது…"
+ },
  "Variants with a sample contract": {
   "zh": "有样本合同的版本",
   "ms": "Varian dengan kontrak sampel",

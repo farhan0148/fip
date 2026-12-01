@@ -535,13 +535,18 @@ def test_cached_views_do_not_use_up_the_allowance(app, user, fake_groq):
 
 # ---------- languages ----------
 
-def test_language_tabs_are_links_and_the_selected_one_is_marked(user, fake_groq):
+def test_language_tabs_switch_by_posting_to_generate_and_mark_the_selected_one(user, fake_groq):
     FakeGroq.replies = [good_reply()]
     page = view(user)
-    tabs = re.findall(r'<a href="([^"]+)" lang="(\w+)"\s+class="lang-tab( is-active)?"[^>]*>([^<]+)</a>', page)
-    assert [(lang, label) for _, lang, _, label in tabs] == [("en", "EN"), ("zh", "中文"), ("ms", "BM"), ("ta", "தமிழ்")]
-    assert [bool(active) for _, _, active, _ in tabs] == [True, False, False, False]
-    assert all("lang=" in href for href, lang, _, _ in tabs if lang != "en")
+    # The selected language is a non-interactive marked span; the others are POST forms that generate on toggle.
+    active = re.findall(r'<span class="lang-tab is-active" lang="(\w+)"[^>]*>([^<]+)</span>', page)
+    assert active == [("en", "EN")]
+    forms = re.findall(
+        r'<form method="post" action="([^"]+)" class="lang-tab-form">.*?name="lang" value="(\w+)".*?'
+        r'<button type="submit" class="lang-tab" lang="\w+">([^<]+)</button>',
+        page, re.DOTALL)
+    assert [(lang, label) for _, lang, label in forms] == [("zh", "中文"), ("ms", "BM"), ("ta", "தமிழ்")]
+    assert all("/plans/" in action and "/summary" in action for action, _, _ in forms)
 
 
 def test_a_valid_translation_is_accepted_cached_and_labelled(app, user, fake_groq):
@@ -738,7 +743,7 @@ def test_the_plan_page_keeps_the_strict_csp_and_has_no_inline_script_or_style(us
     page = response.get_data(as_text=True)
     assert not re.search(r"<script(?![^>]*\bsrc=)", page) and " style=" not in page
     # i18n.js only reads the page's own data-i18n attribute (tr() for the interface language)
-    assert re.findall(r'<script src="([^"]+)"', page) == ["/static/js/i18n.js", "/static/js/plan-readaloud.js"]
+    assert re.findall(r'<script src="([^"]+)"', page) == ["/static/js/i18n.js", "/static/js/plan-readaloud.js", "/static/js/plan-lang-tabs.js"]
     assert "speechSynthesis" not in page                              # the server never speaks for the browser
 
 
